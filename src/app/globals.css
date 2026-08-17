@@ -252,6 +252,17 @@
   box-shadow: none !important;
 }
 
+/* Mapbox ships 29px controls. On the field surface a driver has to hit zoom
+   with a gloved thumb, so they get the same 44pt floor as everything else. */
+[data-surface='field'] .mapboxgl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+
+[data-surface='field'] .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon {
+  background-size: 22px 22px;
+}
+
 .mapboxgl-popup-content {
   padding: 0 !important;
   border-radius: var(--radius-md) !important;

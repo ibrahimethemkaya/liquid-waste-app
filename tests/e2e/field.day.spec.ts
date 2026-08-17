@@ -13,7 +13,9 @@ test.describe('the driver’s day on an iPad', () => {
       test.skip(true, 'Seeded driver has no stops today — run pnpm db:seed.');
     }
 
-    await expect(page.getByText(/next up/i)).toBeVisible();
+    // The card's eyebrow reads "Next up" before arrival and "You are here"
+    // after it, so the assertion has to accept the stop in either state.
+    await expect(page.getByText(/next up|you are here/i)).toBeVisible();
     await expect(page.getByRole('link', { name: /navigate/i })).toBeVisible();
     await expect(page.getByText(/stops complete/i)).toBeVisible();
 
@@ -57,16 +59,24 @@ test.describe('the driver’s day on an iPad', () => {
     }
     await openJob.click();
 
-    const arrive = page.getByRole('button', { name: 'Arrive', exact: true });
-    if (await arrive.isVisible().catch(() => false)) {
-      await arrive.click();
-      await expect(page.getByText(/what came out/i)).toBeVisible({ timeout: 15_000 });
-    }
+    // Wait for the job screen to settle before asking what state it is in —
+    // isVisible() does not wait, so on a cold render it answers "no" about a
+    // button that is one paint away.
+    await expect(page.getByText('Getting in')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Notes for dispatch' }).or(page.locator('textarea')).first().fill('Lid was cracked.');
+    const arrive = page.getByRole('button', { name: 'Arrive', exact: true });
+    if ((await arrive.count()) > 0) {
+      await arrive.click();
+    }
+    await expect(page.getByText(/what came out/i)).toBeVisible({ timeout: 15_000 });
+
+    // Targeted by placeholder: the skip dialog also holds a textarea, and it is
+    // in the DOM (closed) ahead of this one.
+    const notes = page.getByPlaceholder('Lid was cracked. Told the kitchen manager.');
+    await notes.fill('Lid was cracked.');
     await page.reload();
 
-    await expect(page.locator('textarea').first()).toHaveValue('Lid was cracked.');
+    await expect(notes).toHaveValue('Lid was cracked.');
     await expect(page.getByText(/picked up where you left off/i)).toBeVisible();
   });
 });

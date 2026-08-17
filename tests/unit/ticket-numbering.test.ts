@@ -44,7 +44,10 @@ describeDb('allocate_ticket_no', () => {
   let regionId: string;
 
   beforeAll(async () => {
-    sql = postgres(url!, { max: 20, prepare: false, onnotice: () => {} });
+    // Supabase's session pooler caps a project at 15 clients. Ten real
+    // connections still put ten writers on the same counter row at once, which
+    // is the race this test is about — the other ninety calls queue behind them.
+    sql = postgres(url!, { max: 10, prepare: false, onnotice: () => {} });
 
     const [region] = await sql<{ id: string }[]>`
       select id from regions limit 1
@@ -144,13 +147,17 @@ describeDb('row level security', () => {
 
     // Every write policy on sites requires is_admin(). If one ever does not,
     // this fails and names it.
-    const definitions = await sql<{ policyname: string; qual: string | null; withcheck: string | null }[]>`
-      select policyname, pg_get_expr(pol.polqual, pol.polrelid) as qual,
+    // pg_policy is the catalog — its columns are polname/polcmd. policyname
+    // only exists on the pg_policies view.
+    const definitions = await sql<{ polname: string; qual: string | null; withcheck: string | null }[]>`
+      select pol.polname,
+             pg_get_expr(pol.polqual, pol.polrelid) as qual,
              pg_get_expr(pol.polwithcheck, pol.polrelid) as withcheck
         from pg_policy pol
         join pg_class c on c.oid = pol.polrelid
        where c.relname = 'sites' and pol.polcmd <> 'r'
     `;
+    expect(definitions.length).toBeGreaterThan(0);
 
     for (const policy of definitions) {
       expect(`${policy.qual ?? ''} ${policy.withcheck ?? ''}`).toContain('is_admin');

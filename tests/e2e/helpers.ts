@@ -29,6 +29,9 @@ export async function signIn(page: Page, who: 'admin' | 'driver') {
   await page.getByLabel('Password').fill(account.password!);
   await page.getByRole('button', { name: /sign in/i }).click();
   await page.waitForURL(/\/(admin|field)\//);
+  // The sign-in redirect is still settling here. Without this a goto() in the
+  // next line races it and gets cancelled.
+  await page.waitForLoadState('load');
 }
 
 /**
@@ -43,6 +46,10 @@ export async function undersizedTargets(page: Page) {
     const offenders: { text: string; width: number; height: number }[] = [];
 
     for (const element of Array.from(document.querySelectorAll(selector))) {
+      // Mapbox's attribution links are a licence condition — they cannot be
+      // removed or resized, and nobody taps them on purpose.
+      if (element.closest('.mapboxgl-ctrl-attrib, .mapboxgl-ctrl-logo')) continue;
+
       const style = window.getComputedStyle(element);
       if (style.display === 'none' || style.visibility === 'hidden') continue;
       const box = element.getBoundingClientRect();

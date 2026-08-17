@@ -268,21 +268,40 @@ async function main() {
 
     let stops = 0;
     for (const [index, driver] of drivers.entries()) {
-      const [route] = await db
-        .insert(schema.routes)
-        .values({
-          organizationId: org.id,
-          regionId: region.id,
-          serviceDate: today,
-          assignedUserId: driver.id,
-          vehicleId: vehicles[index % Math.max(vehicles.length, 1)]?.id ?? null,
-          status: 'planned',
-        })
-        .onConflictDoUpdate({
-          target: [schema.routes.regionId, schema.routes.serviceDate, schema.routes.assignedUserId],
-          set: { updatedAt: raw`now()` },
-        })
-        .returning();
+      // The uniqueness on (region, date, driver) is a *partial* index — it only
+      // covers assigned routes, so the unassigned column can exist alongside
+      // them. Postgres will not match a partial index from ON CONFLICT without
+      // repeating its WHERE clause, so this reads first and inserts second, the
+      // same way ensureRoute() does in src/db/queries/routes.ts.
+      const existing = await db
+        .select({ id: schema.routes.id })
+        .from(schema.routes)
+        .where(
+          and(
+            eq(schema.routes.organizationId, org.id),
+            eq(schema.routes.regionId, region.id),
+            eq(schema.routes.serviceDate, today),
+            eq(schema.routes.assignedUserId, driver.id),
+          ),
+        )
+        .limit(1);
+
+      const route =
+        existing[0] ??
+        (
+          await db
+            .insert(schema.routes)
+            .values({
+              organizationId: org.id,
+              regionId: region.id,
+              serviceDate: today,
+              assignedUserId: driver.id,
+              vehicleId: vehicles[index % Math.max(vehicles.length, 1)]?.id ?? null,
+              status: 'planned',
+            })
+            .returning({ id: schema.routes.id })
+        )[0];
+
       if (!route) continue;
 
       // Only fill an empty route. A re-run must not disturb a day someone is

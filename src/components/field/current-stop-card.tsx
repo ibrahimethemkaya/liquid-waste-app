@@ -45,7 +45,7 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
         <div className="min-w-0 flex-1 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="eyebrow">Next up</p>
+              <p className="eyebrow">{onSite ? 'You are here' : 'Next up'}</p>
               <h2 className="mt-0.5 text-f-title font-extrabold leading-tight tracking-tight">
                 {stop.customerName}
               </h2>

@@ -10,9 +10,15 @@ import { formatDuration } from '@/lib/time';
 import { cn, cityFromAddress, formatGallons } from '@/lib/utils';
 
 /**
- * A job on the board, drawn as a progress strip: numbered tab on the left,
- * payload in the middle, state on the right. The same shape the driver sees on
- * their iPad, at dispatcher density.
+ * A job on the board, drawn as a progress strip: numbered tab on the left, then
+ * the payload. The same shape the driver sees on their iPad, at dispatcher
+ * density.
+ *
+ * The customer name gets the full width of the card. An earlier version put
+ * status and the delete control in a third column and the names truncated to
+ * "Patapsco Regional…" — which is the one thing a dispatcher scans the board
+ * for. Status moved onto the meta row instead, and delete only appears on
+ * hover, where it costs nothing until it is wanted.
  */
 
 const EDGE: Record<BoardStop['assetType'], string> = {
@@ -45,39 +51,50 @@ export function StopStrip({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        'strip',
+        'strip group grid-cols-[auto_1fr]',
         EDGE[stop.assetType],
         (isDragging || dragging) && 'opacity-40',
         locked && 'bg-base',
       )}
     >
-      <div className="strip-tab">
+      <div className={cn('strip-tab', locked && 'bg-base')}>
         <span className="text-body">{stop.sequence}</span>
       </div>
 
-      <div className="min-w-0 px-2.5 py-2">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-small font-semibold leading-tight">{stop.customerName}</p>
-            <p className="truncate text-tiny text-ink-muted">
-              {stop.siteName} · {cityFromAddress(stop.siteAddress)}
-            </p>
-          </div>
+      <div className="min-w-0 px-2.5 py-1.5">
+        <div className="flex items-baseline gap-1.5">
+          <p className="min-w-0 flex-1 truncate text-small font-semibold leading-tight">
+            {stop.customerName}
+          </p>
           {!locked ? (
-            <button
-              {...attributes}
-              {...listeners}
-              aria-label={`Reorder stop ${stop.sequence}, ${stop.customerName}`}
-              className="grid size-6 shrink-0 cursor-grab place-items-center rounded-sm text-ink-faint hover:bg-sunken hover:text-ink active:cursor-grabbing"
-            >
-              <GripVertical className="size-3.5" aria-hidden />
-            </button>
+            <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+              <button
+                type="button"
+                onClick={onRemove}
+                aria-label={`Remove stop ${stop.sequence}`}
+                className="grid size-5 place-items-center rounded-sm text-ink-faint hover:bg-skipped-soft hover:text-skipped"
+              >
+                <Trash2 className="size-3" aria-hidden />
+              </button>
+              <button
+                {...attributes}
+                {...listeners}
+                aria-label={`Reorder stop ${stop.sequence}, ${stop.customerName}`}
+                className="grid size-5 cursor-grab place-items-center rounded-sm text-ink-faint hover:bg-sunken hover:text-ink active:cursor-grabbing"
+              >
+                <GripVertical className="size-3" aria-hidden />
+              </button>
+            </div>
           ) : null}
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <p className="truncate text-tiny text-ink-muted">
+          {stop.siteName} · {cityFromAddress(stop.siteAddress)}
+        </p>
+
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <StatusPill status={stop.status} />
           <AssetBadge type={stop.assetType} showLabel={false} />
-          <span className="text-tiny text-ink-muted">{stop.serviceTypeName}</span>
           <span className="data text-tiny text-ink-faint">{formatDuration(stop.durationMin)}</span>
           {stop.gallonsPumped ? (
             <span className="data text-tiny font-semibold text-completed">
@@ -85,6 +102,8 @@ export function StopStrip({
             </span>
           ) : null}
         </div>
+
+        <p className="truncate text-tiny text-ink-faint">{stop.serviceTypeName}</p>
 
         {editingNotes ? (
           <textarea
@@ -97,34 +116,20 @@ export function StopStrip({
               if (notes !== (stop.adminNotes ?? '')) onNotesChange(notes);
             }}
             placeholder="Note for the driver"
-            className="mt-2 w-full rounded-sm border border-line-strong bg-raised px-2 py-1 text-tiny leading-snug focus:border-hivis focus:outline-none"
+            className="mt-1 w-full rounded-sm border border-line-strong bg-raised px-1.5 py-1 text-tiny leading-snug focus:border-hivis focus:outline-none"
           />
         ) : (
           <button
             type="button"
             onClick={() => setEditingNotes(true)}
             className={cn(
-              'mt-1.5 block w-full rounded-sm px-2 py-1 text-left text-tiny leading-snug hover:bg-sunken',
-              notes ? 'text-ink' : 'text-ink-faint italic',
+              'mt-0.5 block w-full truncate rounded-sm text-left text-tiny leading-snug hover:bg-sunken',
+              notes ? 'text-ink' : 'text-ink-faint italic opacity-0 group-hover:opacity-100',
             )}
           >
-            {notes || 'Add a note for the driver'}
+            {notes || 'Add a note'}
           </button>
         )}
-      </div>
-
-      <div className="flex flex-col items-end justify-between gap-1 border-l border-line px-2 py-2">
-        <StatusPill status={stop.status} />
-        {!locked ? (
-          <button
-            type="button"
-            onClick={onRemove}
-            aria-label={`Remove stop ${stop.sequence}`}
-            className="grid size-6 place-items-center rounded-sm text-ink-faint hover:bg-skipped-soft hover:text-skipped"
-          >
-            <Trash2 className="size-3.5" aria-hidden />
-          </button>
-        ) : null}
       </div>
     </li>
   );
@@ -133,19 +138,17 @@ export function StopStrip({
 /** What follows the cursor while a strip is being dragged. */
 export function StopStripGhost({ stop }: { stop: BoardStop }) {
   return (
-    <div className={cn('strip w-[19rem] shadow-lift', EDGE[stop.assetType])}>
+    <div className={cn('strip grid-cols-[auto_1fr] w-[19rem] shadow-lift', EDGE[stop.assetType])}>
       <div className="strip-tab">
         <span className="text-body">{stop.sequence}</span>
       </div>
       <div className="min-w-0 px-2.5 py-2">
         <p className="truncate text-small font-semibold leading-tight">{stop.customerName}</p>
         <p className="truncate text-tiny text-ink-muted">{stop.siteName}</p>
-        <div className="mt-1.5">
+        <div className="mt-1.5 flex items-center gap-1.5">
+          <StatusPill status={stop.status} />
           <AssetBadge type={stop.assetType} showLabel={false} />
         </div>
-      </div>
-      <div className="px-2 py-2">
-        <StatusPill status={stop.status} />
       </div>
     </div>
   );

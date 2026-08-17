@@ -37,6 +37,12 @@ tutmaz — buradakilerin çoğu ancak gerçek cihazda anlaşılır.
 - [ ] Sürücünün haritasında kendi durakları numaralı ve çizgiyle bağlı,
       diğer sahalar soluk
 
+> Bilinen sınır: birbirine yakın sahaların pinleri düşük zoom'da üst üste
+> biniyor; alttaki pine tıklamak için yaklaşmak gerekiyor. Kümeleme (clustering)
+> yapılmadı — pinleri GeoJSON kaynağına taşımak gerekirdi ve tank kodunu taşıyan
+> DOM pinleri kaybolurdu. 15 sahalık katalogda kabul edilebilir; saha sayısı
+> birkaç yüze çıkarsa yeniden değerlendirilmeli.
+
 ## Gün panosu
 
 - [ ] Kartı kolonlar arası sürükle → kaydediliyor, sıra numaraları 1..n kalıyor

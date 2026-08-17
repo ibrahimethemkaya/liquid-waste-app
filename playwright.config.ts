@@ -1,4 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import { config } from 'dotenv';
+
+// The specs read the seeded accounts from here. Without this they all skip,
+// quietly, which looks like a pass.
+config({ path: '.env.local' });
 
 export default defineConfig({
   testDir: './tests/e2e',

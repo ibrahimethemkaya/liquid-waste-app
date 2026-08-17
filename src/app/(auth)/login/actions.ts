@@ -10,7 +10,10 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 const schema = z.object({
   email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
   password: z.string().min(1, 'Enter your password.'),
-  next: z.string().optional(),
+  // FormData.get() returns null for a field the form did not render, not
+  // undefined — so this has to accept null, or every sign-in without a `next`
+  // parameter fails validation before it reaches Supabase.
+  next: z.string().nullish(),
 });
 
 export type LoginState = { error: string | null };

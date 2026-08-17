@@ -71,7 +71,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (pathname.startsWith('/admin') && role !== 'admin') {
+  // Only redirect on a claim we actually have. Before the JWT hook is switched
+  // on in the Supabase dashboard there is no role claim at all, and treating
+  // "absent" as "not an admin" would lock the dispatcher out of their own app
+  // with no explanation. requirePageRole() reads the role from the database and
+  // makes the real decision either way — this is a shortcut, not the gate.
+  if (pathname.startsWith('/admin') && role === 'field_user') {
     const url = request.nextUrl.clone();
     url.pathname = '/field/today';
     url.search = '';

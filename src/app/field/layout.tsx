@@ -9,7 +9,10 @@ export default async function FieldLayout({ children }: { children: React.ReactN
   return (
     <div data-surface="field" className="flex min-h-dvh flex-col bg-base">
       <header className="flex h-14 shrink-0 items-center gap-4 bg-steel px-4 text-steel-soft">
-        <Link href="/field/today" className="text-f-small font-extrabold tracking-tight text-raised">
+        <Link
+          href="/field/today"
+          className="flex min-h-[44px] items-center text-f-small font-extrabold tracking-tight text-raised"
+        >
           Waste Ops
         </Link>
         <FieldNav />
