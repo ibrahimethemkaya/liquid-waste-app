@@ -84,6 +84,20 @@ tutmaz — buradakilerin çoğu ancak gerçek cihazda anlaşılır.
 - [ ] Müşteri adları, adresler, servis tipi adları **çevrilmiyor** — bunlar veri,
       arayüz değil. Servis tiplerini Türkçe istersen veritabanında Türkçe yaz.
 
+## Telefon — **gerçek telefonda**
+
+- [ ] Admin ile telefondan gir → sekmeler altta, başparmakla ulaşılıyor
+- [ ] Gün panosu: kolonlar alt alta, yatay kaydırma yok
+- [ ] Karttaki "Şoför" seçicisiyle işi başka şoföre ata → kaydediliyor
+- [ ] Sürükleme tutamacı telefonda **görünmüyor** (masaüstünde görünüyor)
+- [ ] Kullanıcılar ekranı: tablo değil kart listesi
+- [ ] Haritada pine dokun → detay alttan sheet olarak açılıyor
+- [ ] Yeni konum formu telefonda tam ekran
+- [ ] Hiçbir ekranda yatay kaydırma yok
+- [ ] Tüm butonlar/seçiciler başparmakla rahat basılıyor (44pt)
+- [ ] Saha ekranları telefonda da çalışıyor — "Yol tarifi" ve "İşi aç" alt alta
+- [ ] Türkçedeyken de aynı kontroller geçerli
+
 ## Bölge ve zaman
 
 - [ ] Saha başlığındaki tarih Maryland saatine göre (Mac saatini değiştirip

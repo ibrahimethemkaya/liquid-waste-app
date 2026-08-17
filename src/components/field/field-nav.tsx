@@ -25,12 +25,12 @@ export function FieldNav() {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'relative flex min-w-[5.5rem] items-center justify-center gap-2 px-3 text-f-small font-semibold',
+              'relative flex min-w-[44px] items-center justify-center gap-2 px-2 text-f-small font-semibold sm:min-w-[5.5rem] sm:px-3',
               active ? 'text-raised' : 'text-steel-soft/70',
             )}
           >
-            <Icon className="size-5" aria-hidden />
-            {t(key)}
+            <Icon className="size-5 shrink-0" aria-hidden />
+            <span className="hidden sm:inline">{t(key)}</span>
             {active ? (
               <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-sm bg-hivis" aria-hidden />
             ) : null}

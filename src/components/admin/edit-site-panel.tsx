@@ -62,7 +62,8 @@ export function EditSitePanel({
   return (
     <form
       onSubmit={submit}
-      className="absolute right-3 top-3 bottom-3 flex w-[24rem] flex-col overflow-hidden rounded-lg border border-line-strong bg-raised shadow-panel"
+      className="absolute inset-x-0 bottom-0 top-0 z-20 flex flex-col overflow-hidden border border-line-strong bg-raised shadow-panel
+                 md:inset-auto md:bottom-3 md:right-3 md:top-3 md:w-[24rem] md:rounded-lg"
     >
       <header className="flex items-start gap-3 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">

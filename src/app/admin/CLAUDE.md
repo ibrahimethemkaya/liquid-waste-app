@@ -1,13 +1,20 @@
-# Admin screens — desktop on a Mac
+# Admin screens — a Mac at a desk, a phone in the yard
 
-A dispatcher sits at a desk with a large screen and a trackpad, planning the
-day and maintaining the location database.
+A dispatcher sits at a desk with a large screen and a trackpad, planning the day
+and maintaining the location database. The same person then checks that day from
+a phone next to the truck, which is why these screens are no longer desktop
+only.
 
 ## Constraints
 
-- Desktop only. Design for ≥1280px. Do not add phone breakpoints.
-- Information density is a feature here, not a flaw. The opposite of the field
-  screens.
+- Density is designed for ≥1280px and is a feature here, not a flaw — the
+  opposite of the field screens.
+- It still has to work on a phone: the same person plans the day at a desk and
+  checks it from the yard. Below `md` the tabs move to a bottom bar, the board
+  stacks, the table becomes cards, map panels become bottom sheets, and the
+  touch floor in globals.css takes over.
+- Drag and drop is the desktop path. The phone path is the driver picker on
+  each card — never the only way to do something.
 - Keyboard matters: forms submit on Enter, dialogs close on Escape, the day
   board's date picker responds to arrow keys.
 

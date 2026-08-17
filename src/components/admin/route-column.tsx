@@ -32,7 +32,7 @@ export function RouteColumn({
     <section
       ref={setNodeRef}
       className={cn(
-        'flex w-[20.5rem] shrink-0 flex-col rounded-lg border',
+        'flex w-full shrink-0 flex-col rounded-lg border md:w-[20.5rem]',
         unassigned ? 'border-line-strong bg-sunken' : 'border-line bg-raised',
         isOver && 'border-hivis ring-1 ring-hivis',
       )}
@@ -59,7 +59,10 @@ export function RouteColumn({
         ) : null}
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">{children}</div>
+      {/* The column scrolls on a desktop, where it is one of several in a
+          fixed-height row. On a phone the page itself scrolls — a scroll area
+          inside a scroll area is a trap for a thumb. */}
+      <div className="min-h-0 p-2 md:flex-1 md:overflow-y-auto">{children}</div>
     </section>
   );
 }

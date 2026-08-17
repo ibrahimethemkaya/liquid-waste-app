@@ -118,13 +118,13 @@ export function JobClient({ job, timeZone }: { job: JobDetail; timeZone: string 
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="border-b border-line bg-raised px-4 py-3">
+      <header className="border-b border-line bg-raised px-3 py-3 sm:px-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="eyebrow">
               {t('field.stopOf', { sequence: job.sequence, total: job.totalStops })}
             </p>
-            <h1 className="mt-0.5 truncate text-f-title font-extrabold leading-tight tracking-tight">
+            <h1 className="mt-0.5 truncate text-f-lead font-extrabold leading-tight tracking-tight sm:text-f-title">
               {job.customerName}
             </h1>
             <p className="text-f-body text-ink-muted">{job.siteName}</p>
@@ -133,7 +133,7 @@ export function JobClient({ job, timeZone }: { job: JobDetail; timeZone: string 
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-4">
         {draft.restored && !closed ? (
           <p className="mb-4 rounded-md border border-enroute/35 bg-enroute-soft px-3 py-2.5 text-f-small text-enroute">
             {t('job.draftRestored')}
@@ -283,7 +283,7 @@ export function JobClient({ job, timeZone }: { job: JobDetail; timeZone: string 
       {!closed ? (
         <footer className="shrink-0 border-t border-line-strong bg-raised p-3">
           {arrived ? (
-            <div className="grid grid-cols-[auto_1fr] gap-3">
+            <div className="grid gap-2 sm:grid-cols-[auto_1fr] sm:gap-3">
               <Button variant="outline" size="act" onClick={() => setSkipping(true)} disabled={busy}>
                 <SkipForward className="size-5" aria-hidden />
                 {t('job.cantDoIt')}

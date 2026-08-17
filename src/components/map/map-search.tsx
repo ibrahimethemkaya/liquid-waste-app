@@ -45,7 +45,7 @@ export function MapSearch({ onPick }: { onPick: (coords: { lat: number; lng: num
   }, [query]);
 
   return (
-    <div className="relative w-[22rem]">
+    <div className="relative w-[min(22rem,calc(100vw-1.5rem))]">
       <div className="flex h-9 items-center gap-2 rounded-md border border-line bg-raised px-3 shadow-strip">
         {busy ? (
           <Loader2 className="size-3.5 shrink-0 animate-spin text-ink-faint" aria-hidden />

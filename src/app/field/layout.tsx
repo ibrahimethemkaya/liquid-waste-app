@@ -11,20 +11,20 @@ export default async function FieldLayout({ children }: { children: React.ReactN
 
   return (
     <div data-surface="field" className="flex min-h-dvh flex-col bg-base">
-      <header className="flex h-14 shrink-0 items-center gap-4 bg-steel px-4 text-steel-soft">
+      <header className="flex h-14 shrink-0 items-center gap-2 whitespace-nowrap bg-steel px-3 text-steel-soft sm:gap-4 sm:px-4">
         <Link
           href="/field/today"
-          className="flex min-h-[44px] items-center text-f-small font-extrabold tracking-tight text-raised"
+          className="flex min-h-[44px] shrink-0 items-center text-f-small font-extrabold tracking-tight text-raised"
         >
           Waste Ops
         </Link>
         <FieldNav />
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <LanguageToggle surface="field" />
           {user.role === 'admin' ? (
             <Link
               href="/admin/day"
-              className="flex min-h-[44px] items-center text-tiny font-semibold text-hivis underline-offset-4 hover:underline"
+              className="hidden min-h-[44px] items-center text-tiny font-semibold text-hivis underline-offset-4 hover:underline lg:flex"
             >
               {t('nav.backToDispatch')}
             </Link>

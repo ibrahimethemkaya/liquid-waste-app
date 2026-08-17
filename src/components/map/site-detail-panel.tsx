@@ -35,10 +35,12 @@ export function SiteDetailPanel({
 
   return (
     <aside
+      /* A phone has no room for a side rail, so the panel becomes a sheet
+         over the bottom of the map — the half of the screen a thumb reaches. */
       className={
         isField
-          ? 'flex h-full w-full flex-col overflow-y-auto bg-raised'
-          : 'flex h-full w-[22rem] shrink-0 flex-col overflow-y-auto border-l border-line bg-raised'
+          ? 'absolute inset-x-0 bottom-0 z-20 flex max-h-[70dvh] flex-col overflow-y-auto rounded-t-lg border-t border-line bg-raised shadow-panel md:static md:max-h-none md:h-full md:w-full md:rounded-none md:border-t-0 md:shadow-none'
+          : 'absolute inset-x-0 bottom-0 z-20 flex max-h-[70dvh] flex-col overflow-y-auto rounded-t-lg border-t border-line bg-raised shadow-panel md:static md:h-full md:max-h-none md:w-[22rem] md:shrink-0 md:rounded-none md:border-l md:border-t-0 md:shadow-none'
       }
     >
       <header className="flex items-start gap-3 border-b border-line px-4 py-3">

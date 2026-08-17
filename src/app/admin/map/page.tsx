@@ -16,7 +16,7 @@ export default async function AdminMapPage() {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="flex items-baseline justify-between border-b border-line bg-raised px-4 py-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line bg-raised px-3 py-2.5 md:px-4">
         <div className="flex items-baseline gap-3">
           <h1 className="text-title font-bold tracking-tight">{t('map.title')}</h1>
           <p className="data text-tiny text-ink-muted">
@@ -27,7 +27,7 @@ export default async function AdminMapPage() {
             })}
           </p>
         </div>
-        <p className="text-tiny text-ink-faint">{t('map.hint')}</p>
+        <p className="hidden text-tiny text-ink-faint lg:block">{t('map.hint')}</p>
       </div>
 
       <AdminMapClient sites={sites} customers={customers} />

@@ -144,11 +144,39 @@ write a hex value in a component; add a token.
 
 ## Platform targets
 
-- **Admin** (`/admin/*`): desktop Safari/Chrome on a Mac. Desktop only — do not
-  make admin screens responsive down to phone widths.
+The same person is often dispatcher and driver: they plan the day at a desk and
+then check it from a phone standing next to the truck. Both surfaces work at
+every width from 390px up.
+
+- **Admin** (`/admin/*`): desktop Safari/Chrome on a Mac at full density. On a
+  phone the tabs move to a bottom bar, the board's columns stack vertically, the
+  people table becomes a card list, and map panels become bottom sheets.
 - **Field** (`/field/*`): iPad Safari, portrait first (1024×1366), sensible in
-  landscape. Minimum 44pt touch targets. High contrast — these screens are read
-  in direct sunlight through a windshield.
+  landscape, and usable on a phone. Minimum 44pt touch targets. High contrast —
+  these screens are read in direct sunlight through a windshield.
+
+### Touch floors
+
+`globals.css` ends with a block that sits **outside `@layer`** and therefore
+above every utility class. It is the only part of the stylesheet that uses
+`!important`, and deliberately: a `h-8` on some button must not be able to
+shrink a control below what a thumb can hit. Two rules to know:
+
+- The admin floor is keyed on `@media (pointer: coarse)`, not on width. A 13px
+  row with a 28px button is fine with a trackpad at any window size and wrong
+  with a thumb at any window size.
+- Those selectors carry `:not(.hidden)`. Without it the unlayered
+  `display: inline-flex` beats Tailwind's own `hidden` and drags every
+  deliberately hidden element back onto the screen.
+
+Safari ignores `min-height` on a native `<select>`, so `select` has its
+appearance stripped and its chevron drawn as a background image. Removing that
+reset silently breaks the 44pt floor on every iPhone.
+
+Dragging is a desktop interaction. A phone reassigns a stop with the picker on
+the card, and the drag handle is not rendered below `md`. Anything that reveals
+on hover carries `.reveal-on-hover`, which stays visible under
+`@media (hover: none)`.
 
 ## The app is always online
 

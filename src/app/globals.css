@@ -154,23 +154,28 @@
     color: var(--color-ink-faint);
   }
 
+  /*
+    Safari renders <select> as a native control and ignores min-height on it, so
+    a 44px floor silently does nothing on an iPhone — which is exactly where it
+    matters most. Stripping the appearance hands the sizing back to us; the
+    chevron then has to be drawn, because the native one goes with it.
+
+    The arrow is a data URI rather than an icon component so it costs nothing
+    and works on every select in the app, including the ones inside labels.
+  */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%237c8894' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    background-size: 0.7rem;
+    padding-right: 1.75rem;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-hivis);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
-  }
-
-  /* Field surfaces are read through a windshield. Raise the floor. */
-  [data-surface='field'] {
-    font-size: var(--text-f-small);
-  }
-
-  [data-surface='field'] button,
-  [data-surface='field'] a[role='button'],
-  [data-surface='field'] input,
-  [data-surface='field'] select,
-  [data-surface='field'] textarea {
-    min-height: 44px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -271,4 +276,100 @@
 
 .mapboxgl-popup-close-button {
   display: none !important;
+}
+
+/* =============================================================================
+   Touch floors.
+
+   Deliberately outside @layer, and therefore above every utility class: these
+   are the minimum sizes that make the app usable with a thumb, and a `h-8` on
+   some button is not allowed to win against them. A rule that any utility can
+   silently override is not a floor.
+   ============================================================================= */
+
+/* Field surfaces are read through a windshield. Raise the floor. */
+[data-surface='field'] {
+  font-size: var(--text-f-small);
+}
+
+[data-surface='field'] button,
+[data-surface='field'] input,
+[data-surface='field'] select,
+[data-surface='field'] textarea {
+  /* `!important` on purpose. This is a floor, not a preference: a `h-8` from a
+     component, or Chrome's own sizing of a <select>, must not be able to shrink
+     a control below what a thumb can hit. Everything else in this file is
+     overridable; these four declarations are not. */
+  min-height: 44px !important;
+}
+
+/*
+   Links get the floor too — inline-flex so it applies to the ones sitting in a
+   line of text, which a bare min-height would leave untouched.
+
+   `:not(.hidden)` is not optional: this rule sits outside @layer and would
+   otherwise beat Tailwind's own `hidden`, forcing every deliberately hidden
+   link back onto the screen. Responsive variants keep the `hidden` class in the
+   markup at every width, so this exempts them at every width — which is right,
+   because the width where they do appear is the wide one, with a mouse.
+*/
+[data-surface='field'] a[href]:not([data-inline]):not(.hidden) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px !important;
+}
+
+/*
+  The dispatcher surface on a phone.
+
+  The same person is often both dispatcher and driver — they plan the day at a
+  desk and then check it from a phone in the yard. So the admin screens are no
+  longer desktop-only; they keep their density on a large screen and relax
+  onto a touch floor on a small one.
+
+  Keyed on the pointer, not the width: a 13px row with a 28px button is fine
+  with a trackpad at any window size and wrong with a thumb at any window
+  size. `coarse` is the question that actually matters.
+*/
+@media (pointer: coarse) {
+  [data-surface='admin'] {
+    font-size: var(--text-body);
+  }
+
+  [data-surface='admin'] button,
+  [data-surface='admin'] input:not([type='date']),
+  [data-surface='admin'] select,
+  [data-surface='admin'] textarea {
+    min-height: 44px !important;
+  }
+
+  /*
+    Links need the same floor, and most of them are inline text — where a
+    min-height does nothing at all. `inline-flex` is what makes the box real
+    without taking the link out of the line it sits in.
+
+    Opted out with `data-inline`: links inside a running sentence, where a
+    44px box would tear a paragraph apart and the target is the sentence
+    anyway.
+  */
+  [data-surface='admin'] a[href]:not([data-inline]):not(.hidden) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px !important;
+  }
+
+  /* Icon-only controls need width as well as height, and several of them sit
+     inside flex rows that would otherwise squeeze them. */
+  [data-surface='admin'] button,
+  [data-surface='admin'] a[href]:not([data-inline]):not(.hidden) {
+    min-width: 44px !important;
+  }
+}
+
+/* Hover-only affordances do not exist on a touch device. Anything that
+   reveals on hover is always visible there instead. */
+@media (hover: none) {
+  .reveal-on-hover {
+    opacity: 1 !important;
+  }
 }

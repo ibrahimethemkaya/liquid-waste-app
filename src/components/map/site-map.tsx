@@ -211,17 +211,20 @@ export function SiteMap({
         </MapGL>
 
         {isAdmin ? (
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-3">
             <div className="pointer-events-auto">
               <MapSearch onPick={flyTo} />
             </div>
-            <p className="pointer-events-none rounded-md border border-line bg-raised/95 px-2.5 py-1.5 text-tiny text-ink-muted shadow-strip">
+            {/* No room for this beside the search box on a phone, and a
+                phone user taps rather than clicks anyway. */}
+            <p className="pointer-events-none hidden rounded-md border border-line bg-raised/95 px-2.5 py-1.5 text-tiny text-ink-muted shadow-strip lg:block">
               {t('map.clickToAdd')}
             </p>
           </div>
         ) : null}
 
-        <div className="absolute bottom-3 left-3">
+        {/* The legend would sit under the detail sheet on a phone. */}
+        <div className="absolute bottom-3 left-3 hidden md:block">
           <MapLegend mode={mode} hasRoute={Boolean(routeStops?.length)} />
         </div>
 

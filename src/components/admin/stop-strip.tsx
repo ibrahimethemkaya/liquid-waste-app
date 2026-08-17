@@ -20,6 +20,10 @@ import { cn, cityFromAddress, formatGallons } from '@/lib/utils';
  * "Patapsco Regional…" — which is the one thing a dispatcher scans the board
  * for. Status moved onto the meta row instead, and delete only appears on
  * hover, where it costs nothing until it is wanted.
+ *
+ * On a phone the drag handle is useless — a one-handed drag between columns
+ * that are themselves horizontally scrolled is a fight, not an interaction. So
+ * phones get an explicit assignment picker instead, and the handle is hidden.
  */
 
 const EDGE: Record<BoardStop['assetType'], string> = {
@@ -30,11 +34,17 @@ const EDGE: Record<BoardStop['assetType'], string> = {
 
 export function StopStrip({
   stop,
+  drivers,
+  assignedUserId,
+  onAssign,
   onNotesChange,
   onRemove,
   dragging,
 }: {
   stop: BoardStop;
+  drivers: { id: string; fullName: string }[];
+  assignedUserId: string | null;
+  onAssign: (userId: string | null) => void;
   onNotesChange: (value: string) => void;
   onRemove: () => void;
   dragging?: boolean;
@@ -70,22 +80,25 @@ export function StopStrip({
             {stop.customerName}
           </p>
           {!locked ? (
-            <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+            <div className="reveal-on-hover flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
               <button
                 type="button"
                 onClick={onRemove}
                 aria-label={t('day.removeStop', { sequence: stop.sequence })}
-                className="grid size-5 place-items-center rounded-sm text-ink-faint hover:bg-skipped-soft hover:text-skipped"
+                className="grid size-8 place-items-center rounded-sm text-ink-faint hover:bg-skipped-soft hover:text-skipped md:size-6"
               >
-                <Trash2 className="size-3" aria-hidden />
+                <Trash2 className="size-3.5" aria-hidden />
               </button>
               <button
                 {...attributes}
                 {...listeners}
-                aria-label={t('day.reorderStop', { sequence: stop.sequence, customer: stop.customerName })}
-                className="grid size-5 cursor-grab place-items-center rounded-sm text-ink-faint hover:bg-sunken hover:text-ink active:cursor-grabbing"
+                aria-label={t('day.reorderStop', {
+                  sequence: stop.sequence,
+                  customer: stop.customerName,
+                })}
+                className="hidden size-6 cursor-grab place-items-center rounded-sm text-ink-faint hover:bg-sunken hover:text-ink active:cursor-grabbing md:grid"
               >
-                <GripVertical className="size-3" aria-hidden />
+                <GripVertical className="size-3.5" aria-hidden />
               </button>
             </div>
           ) : null}
@@ -127,12 +140,32 @@ export function StopStrip({
             onClick={() => setEditingNotes(true)}
             className={cn(
               'mt-0.5 block w-full truncate rounded-sm text-left text-tiny leading-snug hover:bg-sunken',
-              notes ? 'text-ink' : 'text-ink-faint italic opacity-0 group-hover:opacity-100',
+              notes ? 'text-ink' : 'reveal-on-hover text-ink-faint italic opacity-0 group-hover:opacity-100',
             )}
           >
             {notes || t('day.addNote')}
           </button>
         )}
+
+        {/* Phones reassign by choosing, not by dragging. */}
+        {!locked ? (
+          <label className="mt-1.5 flex items-center gap-1.5 md:hidden">
+            <span className="eyebrow shrink-0">{t('addJob.driver')}</span>
+            <select
+              value={assignedUserId ?? ''}
+              aria-label={t('day.assignTo', { customer: stop.customerName })}
+              onChange={(event) => onAssign(event.target.value || null)}
+              className="min-w-0 flex-1 rounded-sm border border-line-strong bg-raised px-2 py-1 text-tiny focus:border-hivis focus:outline-none"
+            >
+              <option value="">{t('day.unassigned')}</option>
+              {drivers.map((driver) => (
+                <option key={driver.id} value={driver.id}>
+                  {driver.fullName}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </div>
     </li>
   );
@@ -141,7 +174,7 @@ export function StopStrip({
 /** What follows the cursor while a strip is being dragged. */
 export function StopStripGhost({ stop }: { stop: BoardStop }) {
   return (
-    <div className={cn('strip grid-cols-[auto_1fr] w-[19rem] shadow-lift', EDGE[stop.assetType])}>
+    <div className={cn('strip w-[19rem] grid-cols-[auto_1fr] shadow-lift', EDGE[stop.assetType])}>
       <div className="strip-tab">
         <span className="text-body">{stop.sequence}</span>
       </div>

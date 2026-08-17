@@ -34,7 +34,7 @@ export async function signIn(page: Page, who: 'admin' | 'driver') {
   await page.waitForURL(/\/(admin|field)\//);
   // The sign-in redirect is still settling here. Without this a goto() in the
   // next line races it and gets cancelled.
-  await page.waitForLoadState('load');
+  await page.waitForLoadState('networkidle');
 }
 
 /**

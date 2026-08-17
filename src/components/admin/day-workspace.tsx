@@ -68,8 +68,8 @@ export function DayWorkspace({
       />
 
       {focusedRouteKey !== null ? (
-        <div className="flex h-[22rem] shrink-0 flex-col border-t border-line-strong">
-          <div className="flex items-baseline gap-3 border-b border-line bg-raised px-4 py-1.5">
+        <div className="flex h-[16rem] shrink-0 flex-col border-t border-line-strong md:h-[22rem]">
+          <div className="flex flex-wrap items-baseline gap-x-3 border-b border-line bg-raised px-3 py-1.5 md:px-4">
             <p className="eyebrow">{t('day.onTheMap')}</p>
             <p className="text-small font-semibold">{focusedName ?? t('day.noRouteSelected')}</p>
             <p className="data ml-auto text-tiny text-ink-muted">

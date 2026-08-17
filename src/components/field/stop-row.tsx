@@ -34,7 +34,7 @@ export function StopRow({ stop }: { stop: BoardStop }) {
           <span className="text-f-lead">{stop.sequence}</span>
         </div>
 
-        <div className="min-w-0 px-3 py-2.5">
+        <div className="min-w-0 px-2.5 py-2.5 sm:px-3">
           <p className="truncate text-f-body font-bold leading-tight">{stop.customerName}</p>
           <p className="truncate text-f-small text-ink-muted">
             {cityFromAddress(stop.siteAddress)} · {stop.siteName}
@@ -51,9 +51,10 @@ export function StopRow({ stop }: { stop: BoardStop }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pr-3">
-          <StatusPill status={stop.status} size="lg" />
-          <ChevronRight className="size-5 text-ink-faint" aria-hidden />
+        <div className="flex items-center gap-2 pr-2 sm:pr-3">
+          <StatusPill status={stop.status} size="lg" className="hidden sm:inline-flex" />
+          <StatusPill status={stop.status} className="sm:hidden" />
+          <ChevronRight className="size-5 shrink-0 text-ink-faint" aria-hidden />
         </div>
       </Link>
     </li>

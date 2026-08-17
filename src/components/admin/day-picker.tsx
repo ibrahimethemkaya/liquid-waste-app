@@ -36,7 +36,7 @@ export function DayPicker({
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-2 md:gap-3">
       <div className="flex items-center gap-1">
         <Link
           href={hrefFor(shiftServiceDate(serviceDate, -1))}
@@ -55,7 +55,7 @@ export function DayPicker({
       </div>
 
       <div>
-        <h1 className="text-title font-bold leading-none tracking-tight">{formatted}</h1>
+        <h1 className="text-lead font-bold leading-none tracking-tight md:text-title">{formatted}</h1>
         <p className="mt-1 flex items-center gap-2">
           {serviceDate === today ? (
             <span className="rounded-sm bg-hivis px-1.5 py-0.5 text-micro font-bold uppercase tracking-wider text-on-hivis">
@@ -69,7 +69,7 @@ export function DayPicker({
               {t('day.backToToday')}
             </Link>
           )}
-          <span className="data text-tiny text-ink-faint">{serviceDate}</span>
+          <span className="data hidden text-tiny text-ink-faint md:inline">{serviceDate}</span>
         </p>
       </div>
 
@@ -80,14 +80,14 @@ export function DayPicker({
         onChange={(event) => {
           if (event.target.value) router.push(hrefFor(event.target.value));
         }}
-        className="data h-8 rounded-md border border-line-strong bg-raised px-2 text-tiny text-ink focus:border-hivis focus:outline-none"
+        className="data hidden h-8 rounded-md border border-line-strong bg-raised px-2 text-tiny text-ink focus:border-hivis focus:outline-none sm:block"
       />
 
       {/* One region exists today. The selector is built anyway: the day this
           company crosses a state line, the timezone and ticket prefix on this
           screen have to change with it, and that has to be a choice a
           dispatcher makes, not a deploy. */}
-      <label className="ml-2 flex items-center gap-2">
+      <label className="ml-2 hidden items-center gap-2 lg:flex">
         <span className="eyebrow">{t('day.region')}</span>
         <select
           value={regionId}

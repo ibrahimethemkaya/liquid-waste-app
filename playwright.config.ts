@@ -23,6 +23,13 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1512, height: 945 } },
     },
     {
+      // The same person is dispatcher and driver, and checks the day from a
+      // phone in the yard. Both surfaces have to hold up at 390px.
+      name: 'phone',
+      testMatch: /phone\..*\.spec\.ts/,
+      use: { ...devices['iPhone 15'], hasTouch: true },
+    },
+    {
       name: 'field-ipad',
       testMatch: /field\..*\.spec\.ts/,
       use: {

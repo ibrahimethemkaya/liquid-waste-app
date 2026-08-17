@@ -185,6 +185,20 @@ export function DayBoard({
     }
   }
 
+  /** Moves a stop to another driver without a drag — the phone path, and a
+   *  keyboard-reachable one on the desktop too. */
+  async function assignStop(workOrderId: string, userId: string | null) {
+    const next = columns.map((column) => ({
+      ...column,
+      stopIds:
+        column.key === (userId ?? UNASSIGNED)
+          ? [...column.stopIds.filter((id) => id !== workOrderId), workOrderId]
+          : column.stopIds.filter((id) => id !== workOrderId),
+    }));
+    setColumns(next);
+    await persist(next);
+  }
+
   async function saveNotes(workOrderId: string, adminNotes: string) {
     setError(null);
     const response = await fetch(`/api/stops/${workOrderId}`, {
@@ -228,7 +242,7 @@ export function DayBoard({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-4 border-b border-line bg-raised px-4 py-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-raised px-3 py-2 md:px-4">
         <p className="data text-tiny text-ink-muted">
           {t('day.summary', { count: totalStops, duration: formatDuration(assignedMinutes, t) })}
         </p>
@@ -267,7 +281,11 @@ export function DayBoard({
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
+        {/* Columns sit side by side on a desk and stack on a phone. Swiping
+            between near-full-width columns sounds fine and is not: the first
+            one a dispatcher lands on is whichever happens to be leftmost, and
+            they have to swipe past it to reach the driver they wanted. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 md:flex-row md:overflow-x-auto md:overflow-y-hidden">
           {columns.map((column) => (
             <RouteColumn
               key={column.key}
@@ -287,6 +305,9 @@ export function DayBoard({
                       <StopStrip
                         key={id}
                         stop={stop}
+                        drivers={drivers}
+                        assignedUserId={column.userId}
+                        onAssign={(userId) => assignStop(id, userId)}
                         dragging={activeId === id}
                         onNotesChange={(value) => saveNotes(id, value)}
                         onRemove={() => setRemoving(stop)}

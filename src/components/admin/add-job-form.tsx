@@ -122,7 +122,10 @@ export function AddJobForm({
   return (
     <form
       onSubmit={submit}
-      className="absolute right-4 top-14 z-20 w-[24rem] rounded-lg border border-line-strong bg-raised p-4 shadow-panel"
+      /* A sheet that owns the screen on a phone; a floating panel beside the
+         board on a desktop. */
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto border-line-strong bg-raised p-4
+                 md:absolute md:inset-auto md:right-4 md:top-14 md:z-20 md:block md:w-[24rem] md:rounded-lg md:border md:shadow-panel"
     >
       <div className="mb-3 flex items-start justify-between">
         <div>

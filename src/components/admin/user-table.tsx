@@ -87,10 +87,10 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
   }
 
   return (
-    <div className="mx-auto w-full max-w-[64rem] p-6">
-      <div className="flex items-baseline justify-between">
+    <div className="mx-auto w-full max-w-[64rem] p-4 md:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h1 className="text-display font-extrabold tracking-tight">{t('people.title')}</h1>
+          <h1 className="text-title font-extrabold tracking-tight md:text-display">{t('people.title')}</h1>
           <p className="mt-1 text-body text-ink-muted">{t('people.subtitle')}</p>
         </div>
         {!creating ? (
@@ -128,7 +128,7 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
           onSubmit={createUser}
           className="mt-4 rounded-lg border border-line-strong bg-raised p-4"
         >
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 md:grid-cols-2">
             <FieldRow label={t('people.fullName')}>
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </FieldRow>
@@ -167,8 +167,16 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
         </form>
       ) : null}
 
-      <table className="mt-6 w-full border-collapse text-left">
-        <thead>
+      {/*
+        One table, two layouts. Below md every part becomes a block, so each
+        person is a stacked card; from md up the display properties revert and
+        it is a real table again.
+
+        A card list rendered separately would mean the same five fields written
+        twice and drifting apart on the sixth edit.
+      */}
+      <table className="mt-6 block w-full border-collapse text-left md:table">
+        <thead className="hidden md:table-header-group">
           <tr className="border-b border-line-strong">
             <th className="eyebrow pb-2">{t('people.name')}</th>
             <th className="eyebrow pb-2">{t('people.email')}</th>
@@ -177,22 +185,32 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
             <th className="eyebrow pb-2 text-right">{t('people.actions')}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="block md:table-row-group">
           {users.map((row) => {
             const isSelf = row.id === currentUserId;
             return (
-              <tr key={row.id} className={cn('border-b border-line', !row.active && 'text-ink-faint')}>
-                <td className="py-2.5 text-body font-medium">
+              <tr
+                key={row.id}
+                className={cn(
+                  'mb-3 block rounded-lg border border-line bg-raised p-3',
+                  'md:mb-0 md:table-row md:rounded-none md:border-0 md:border-b md:bg-transparent md:p-0',
+                  !row.active && 'text-ink-faint',
+                )}
+              >
+                <td className="block text-lead font-semibold md:table-cell md:py-2.5 md:text-body md:font-medium">
                   {row.fullName}
-                  {isSelf ? <span className="ml-2 text-micro text-ink-faint">{t('people.you')}</span> : null}
+                  {isSelf ? (
+                    <span className="ml-2 text-micro text-ink-faint">{t('people.you')}</span>
+                  ) : null}
                 </td>
-                <td className="data py-2.5 text-small">{row.email}</td>
-                <td className="py-2.5">
+                <td className="data block text-small md:table-cell md:py-2.5">{row.email}</td>
+                <td className="block pt-3 md:table-cell md:py-2.5 md:pt-2.5">
+                  <span className="eyebrow mb-1 block md:hidden">{t('people.role')}</span>
                   <Select
                     value={row.role}
                     aria-label={t('people.roleFor', { name: row.fullName })}
                     disabled={isSelf}
-                    className="h-8 w-[11rem] text-small"
+                    className="w-full text-small md:h-8 md:w-[11rem]"
                     onChange={(event) =>
                       patch(row.id, { action: 'role', role: event.target.value }, 'people.roleChangeFailed')
                     }
@@ -201,10 +219,10 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
                     <option value="admin">{t('people.roleAdmin')}</option>
                   </Select>
                 </td>
-                <td className="py-2.5">
+                <td className="block pt-3 md:table-cell md:py-2.5 md:pt-2.5">
                   <span
                     className={cn(
-                      'rounded-full border px-2 py-0.5 text-micro font-semibold uppercase tracking-wider',
+                      'inline-block rounded-full border px-2 py-0.5 text-micro font-semibold uppercase tracking-wider',
                       row.active
                         ? 'border-completed/30 bg-completed-soft text-completed'
                         : 'border-line-strong bg-sunken text-ink-muted',
@@ -213,8 +231,8 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
                     {row.active ? t('people.active') : t('people.off')}
                   </span>
                 </td>
-                <td className="py-2.5">
-                  <div className="flex justify-end gap-1.5">
+                <td className="block pt-3 md:table-cell md:py-2.5 md:pt-2.5">
+                  <div className="flex flex-wrap gap-2 md:justify-end md:gap-1.5">
                     <Button variant="ghost" size="sm" onClick={() => setResetting(row)}>
                       <KeyRound className="size-3.5" aria-hidden />
                       {t('people.resetPassword')}
@@ -232,7 +250,9 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => patch(row.id, { action: 'active', active: true }, 'people.reactivateFailed')}
+                        onClick={() =>
+                          patch(row.id, { action: 'active', active: true }, 'people.reactivateFailed')
+                        }
                       >
                         {t('people.turnOn')}
                       </Button>

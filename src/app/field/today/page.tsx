@@ -30,10 +30,12 @@ export default async function TodayPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="border-b border-line bg-raised px-4 py-3">
+      <header className="border-b border-line bg-raised px-3 py-3 sm:px-4">
         <p className="eyebrow">{user.fullName}</p>
         <div className="mt-0.5 flex items-baseline justify-between gap-4">
-          <h1 className="text-f-title font-extrabold leading-tight tracking-tight">{longDate}</h1>
+          <h1 className="text-f-lead font-extrabold leading-tight tracking-tight sm:text-f-title">
+            {longDate}
+          </h1>
           {day?.route.vehicleLabel ? (
             <p className="data shrink-0 rounded-sm border border-line bg-base px-2.5 py-1 text-f-small font-semibold">
               {day.route.vehicleLabel}
@@ -42,7 +44,7 @@ export default async function TodayPage() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-4">
         {stops.length === 0 ? (
           <div className="rounded-lg border border-dashed border-line-strong bg-raised px-6 py-16 text-center">
             <h2 className="text-f-title font-bold tracking-tight">{t('field.noStopsTitle')}</h2>
@@ -82,7 +84,7 @@ export default async function TodayPage() {
       </div>
 
       {stops.length > 0 ? (
-        <footer className="shrink-0 border-t border-line-strong bg-raised px-4 py-3">
+        <footer className="shrink-0 border-t border-line-strong bg-raised px-3 py-3 sm:px-4">
           <div className="flex items-center justify-between">
             <p className="text-f-body font-semibold">
               {t('field.progress', { done: done.length, total: stops.length })}

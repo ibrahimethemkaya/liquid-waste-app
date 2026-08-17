@@ -28,7 +28,7 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
       <div className="flex">
         <div
           className={cn(
-            'flex w-[5.5rem] shrink-0 flex-col items-center justify-center gap-1 border-r-2',
+            'flex w-16 shrink-0 flex-col items-center justify-center gap-1 border-r-2 sm:w-[5.5rem]',
             onSite ? 'border-onsite bg-onsite-soft' : 'border-steel bg-hivis',
           )}
         >
@@ -37,7 +37,7 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
           </span>
           <span
             className={cn(
-              'data text-f-huge font-bold leading-none',
+              'data text-f-display font-bold leading-none sm:text-f-huge',
               onSite ? 'text-ink' : 'text-on-hivis',
             )}
           >
@@ -45,11 +45,11 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
           </span>
         </div>
 
-        <div className="min-w-0 flex-1 p-4">
+        <div className="min-w-0 flex-1 p-3 sm:p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="eyebrow">{onSite ? t('field.youAreHere') : t('field.nextUp')}</p>
-              <h2 className="mt-0.5 text-f-title font-extrabold leading-tight tracking-tight">
+              <h2 className="mt-0.5 text-f-lead font-extrabold leading-tight tracking-tight sm:text-f-title">
                 {stop.customerName}
               </h2>
               <p className="mt-1 text-f-body font-medium text-ink-muted">{stop.siteName}</p>
@@ -81,11 +81,13 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-[1fr_auto] gap-3 border-t border-line bg-base p-3">
+      {/* Side by side where there is room; stacked on a phone, with Navigate
+          on top because that is the one a driver hits while still rolling. */}
+      <div className="grid gap-2 border-t border-line bg-base p-3 sm:grid-cols-[1fr_auto] sm:gap-3">
         <NavigateButton lat={stop.siteLat} lng={stop.siteLng} />
         <Link
           href={`/field/job/${stop.id}`}
-          className={cn(buttonClass({ variant: 'steel', size: 'act' }), 'gap-2 px-8')}
+          className={cn(buttonClass({ variant: 'steel', size: 'act' }), 'gap-2 px-8 sm:w-auto')}
         >
           {onSite ? t('field.continue') : t('field.openJob')}
           <ArrowRight className="size-5" aria-hidden />
