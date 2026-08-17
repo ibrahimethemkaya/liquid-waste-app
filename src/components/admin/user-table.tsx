@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Confirm } from '@/components/ui/confirm';
 import { Input, Select, FieldRow } from '@/components/ui/field';
 import type { UserRole } from '@/db/schema';
+import { useT } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 
 type Row = {
@@ -18,8 +19,6 @@ type Row = {
   createdAt: Date;
 };
 
-const ROLE_LABEL: Record<UserRole, string> = { admin: 'Dispatcher', field_user: 'Driver' };
-
 /** A generated password beats one a dispatcher invents on the phone, and it is
  *  shown once, on screen, to be read out — never emailed, never stored. */
 function suggestPassword() {
@@ -30,6 +29,7 @@ function suggestPassword() {
 
 export function UserTable({ users, currentUserId }: { users: Row[]; currentUserId: string }) {
   const router = useRouter();
+  const t = useT();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
       });
       if (!response.ok) {
         const body = (await response.json()) as { error?: string };
-        setError(body.error ?? 'Could not create that account.');
+        setError(body.error ?? 'people.createFailed');
         return;
       }
       setIssuedPassword({ email, password });
@@ -64,7 +64,7 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
       setPassword(suggestPassword());
       router.refresh();
     } catch {
-      setError('Could not reach the server. Try again.');
+      setError('people.unreachable');
     } finally {
       setBusy(false);
     }
@@ -90,39 +90,35 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
     <div className="mx-auto w-full max-w-[64rem] p-6">
       <div className="flex items-baseline justify-between">
         <div>
-          <h1 className="text-display font-extrabold tracking-tight">People</h1>
-          <p className="mt-1 text-body text-ink-muted">
-            Dispatchers plan the day. Drivers run it. Accounts are created here — there is no signup.
-          </p>
+          <h1 className="text-display font-extrabold tracking-tight">{t('people.title')}</h1>
+          <p className="mt-1 text-body text-ink-muted">{t('people.subtitle')}</p>
         </div>
         {!creating ? (
           <Button variant="primary" onClick={() => setCreating(true)}>
             <Plus className="size-3.5" aria-hidden />
-            Add person
+            {t('people.addPerson')}
           </Button>
         ) : null}
       </div>
 
       {error ? (
         <p role="alert" className="mt-4 rounded-md border border-skipped/30 bg-skipped-soft px-3 py-2 text-small text-skipped">
-          {error}
+          {t(error)}
         </p>
       ) : null}
 
       {issuedPassword ? (
         <div className="mt-4 rounded-md border border-hivis/40 bg-hivis-soft px-4 py-3">
-          <p className="eyebrow">Read this out once</p>
+          <p className="eyebrow">{t('people.readOnce')}</p>
           <p className="mt-1 text-body">
-            <strong className="font-semibold">{issuedPassword.email}</strong> can sign in with{' '}
+            {t('people.canSignInWith', { email: issuedPassword.email })}{' '}
             <code className="data rounded-sm border border-hivis/40 bg-raised px-1.5 py-0.5 font-semibold">
               {issuedPassword.password}
             </code>
           </p>
-          <p className="mt-1.5 text-tiny text-ink-muted">
-            This is the only time it is shown. Reset it from the row if it gets lost.
-          </p>
+          <p className="mt-1.5 text-tiny text-ink-muted">{t('people.onlyTimeShown')}</p>
           <Button variant="ghost" size="sm" className="mt-2" onClick={() => setIssuedPassword(null)}>
-            Got it
+            {t('common.gotIt')}
           </Button>
         </div>
       ) : null}
@@ -133,10 +129,10 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
           className="mt-4 rounded-lg border border-line-strong bg-raised p-4"
         >
           <div className="grid grid-cols-2 gap-4">
-            <FieldRow label="Full name">
+            <FieldRow label={t('people.fullName')}>
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </FieldRow>
-            <FieldRow label="Email">
+            <FieldRow label={t('people.email')}>
               <Input
                 type="email"
                 value={email}
@@ -145,27 +141,27 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
                 required
               />
             </FieldRow>
-            <FieldRow label="Role">
+            <FieldRow label={t('people.role')}>
               <Select value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
-                <option value="field_user">Driver — field screens only</option>
-                <option value="admin">Dispatcher — full access</option>
+                <option value="field_user">{t('people.roleDriverOption')}</option>
+                <option value="admin">{t('people.roleAdminOption')}</option>
               </Select>
             </FieldRow>
-            <FieldRow label="Temporary password" hint="Twelve characters or more.">
+            <FieldRow label={t('people.tempPassword')} hint={t('people.tempPasswordHint')}>
               <div className="flex gap-2">
                 <Input value={password} onChange={(e) => setPassword(e.target.value)} className="data" required />
                 <Button type="button" variant="outline" onClick={() => setPassword(suggestPassword())}>
-                  New
+                  {t('people.newPassword')}
                 </Button>
               </div>
             </FieldRow>
           </div>
           <div className="mt-2 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setCreating(false)} disabled={busy}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" variant="primary" disabled={busy}>
-              {busy ? 'Creating…' : 'Create account'}
+              {busy ? t('people.creating') : t('people.create')}
             </Button>
           </div>
         </form>
@@ -174,11 +170,11 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
       <table className="mt-6 w-full border-collapse text-left">
         <thead>
           <tr className="border-b border-line-strong">
-            <th className="eyebrow pb-2">Name</th>
-            <th className="eyebrow pb-2">Email</th>
-            <th className="eyebrow pb-2">Role</th>
-            <th className="eyebrow pb-2">Status</th>
-            <th className="eyebrow pb-2 text-right">Actions</th>
+            <th className="eyebrow pb-2">{t('people.name')}</th>
+            <th className="eyebrow pb-2">{t('people.email')}</th>
+            <th className="eyebrow pb-2">{t('people.role')}</th>
+            <th className="eyebrow pb-2">{t('people.status')}</th>
+            <th className="eyebrow pb-2 text-right">{t('people.actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -188,21 +184,21 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
               <tr key={row.id} className={cn('border-b border-line', !row.active && 'text-ink-faint')}>
                 <td className="py-2.5 text-body font-medium">
                   {row.fullName}
-                  {isSelf ? <span className="ml-2 text-micro text-ink-faint">you</span> : null}
+                  {isSelf ? <span className="ml-2 text-micro text-ink-faint">{t('people.you')}</span> : null}
                 </td>
                 <td className="data py-2.5 text-small">{row.email}</td>
                 <td className="py-2.5">
                   <Select
                     value={row.role}
-                    aria-label={`Role for ${row.fullName}`}
+                    aria-label={t('people.roleFor', { name: row.fullName })}
                     disabled={isSelf}
                     className="h-8 w-[11rem] text-small"
                     onChange={(event) =>
-                      patch(row.id, { action: 'role', role: event.target.value }, 'Could not change that role.')
+                      patch(row.id, { action: 'role', role: event.target.value }, 'people.roleChangeFailed')
                     }
                   >
-                    <option value="field_user">{ROLE_LABEL.field_user}</option>
-                    <option value="admin">{ROLE_LABEL.admin}</option>
+                    <option value="field_user">{t('people.roleDriver')}</option>
+                    <option value="admin">{t('people.roleAdmin')}</option>
                   </Select>
                 </td>
                 <td className="py-2.5">
@@ -214,14 +210,14 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
                         : 'border-line-strong bg-sunken text-ink-muted',
                     )}
                   >
-                    {row.active ? 'Active' : 'Off'}
+                    {row.active ? t('people.active') : t('people.off')}
                   </span>
                 </td>
                 <td className="py-2.5">
                   <div className="flex justify-end gap-1.5">
                     <Button variant="ghost" size="sm" onClick={() => setResetting(row)}>
                       <KeyRound className="size-3.5" aria-hidden />
-                      Reset password
+                      {t('people.resetPassword')}
                     </Button>
                     {row.active ? (
                       <Button
@@ -230,15 +226,15 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
                         disabled={isSelf}
                         onClick={() => setDeactivating(row)}
                       >
-                        Turn off
+                        {t('people.turnOff')}
                       </Button>
                     ) : (
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => patch(row.id, { action: 'active', active: true }, 'Could not reactivate.')}
+                        onClick={() => patch(row.id, { action: 'active', active: true }, 'people.reactivateFailed')}
                       >
-                        Turn on
+                        {t('people.turnOn')}
                       </Button>
                     )}
                   </div>
@@ -251,23 +247,17 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
 
       <Confirm
         open={Boolean(deactivating)}
-        title="Turn off this account?"
+        title={t('people.confirmOffTitle')}
         destructive
         body={
-          deactivating ? (
-            <>
-              <strong className="font-semibold text-ink">{deactivating.fullName}</strong> is signed out
-              immediately and cannot sign back in. Their completed work stays on the record. You can turn
-              the account back on at any time.
-            </>
-          ) : null
+          deactivating ? t('people.confirmOffBody', { name: deactivating.fullName }) : null
         }
-        confirmLabel="Turn it off"
+        confirmLabel={t('people.confirmOffAction')}
         busy={busy}
         onConfirm={async () => {
           if (!deactivating) return;
           setBusy(true);
-          await patch(deactivating.id, { action: 'active', active: false }, 'Could not turn that account off.');
+          await patch(deactivating.id, { action: 'active', active: false }, 'people.turnOffFailed');
           setBusy(false);
           setDeactivating(null);
         }}
@@ -276,17 +266,11 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
 
       <Confirm
         open={Boolean(resetting)}
-        title="Issue a new password?"
+        title={t('people.confirmResetTitle')}
         body={
-          resetting ? (
-            <>
-              A new temporary password will be set for{' '}
-              <strong className="font-semibold text-ink">{resetting.email}</strong> and shown once so you
-              can read it out. Their current password stops working.
-            </>
-          ) : null
+          resetting ? t('people.confirmResetBody', { email: resetting.email }) : null
         }
-        confirmLabel="Issue password"
+        confirmLabel={t('people.confirmResetAction')}
         busy={busy}
         onConfirm={async () => {
           if (!resetting) return;
@@ -295,7 +279,7 @@ export function UserTable({ users, currentUserId }: { users: Row[]; currentUserI
           const okay = await patch(
             resetting.id,
             { action: 'password', temporaryPassword: generated },
-            'Could not reset that password.',
+            'people.resetFailed',
           );
           if (okay) setIssuedPassword({ email: resetting.email, password: generated });
           setBusy(false);

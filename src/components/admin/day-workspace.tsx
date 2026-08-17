@@ -5,6 +5,7 @@ import type { BoardRoute } from '@/db/queries/routes';
 import type { MapSite } from '@/db/queries/sites';
 import { SiteMap, type RouteStop } from '@/components/map/site-map';
 import { DayBoard } from './day-board';
+import { useT } from '@/lib/i18n/provider';
 
 /**
  * Board and map together. The map is collapsed by default — it answers "does
@@ -22,6 +23,7 @@ export function DayWorkspace({
   sites: MapSite[];
   serviceDate: string;
 }) {
+  const t = useT();
   const [focusedRouteKey, setFocusedRouteKey] = useState<string | null>(null);
 
   const routeStops = useMemo<RouteStop[]>(() => {
@@ -52,7 +54,7 @@ export function DayWorkspace({
 
   const focusedName =
     focusedRouteKey === 'unassigned'
-      ? 'Unassigned work'
+      ? t('day.unassigned')
       : drivers.find((d) => d.id === focusedRouteKey)?.fullName ?? null;
 
   return (
@@ -68,10 +70,10 @@ export function DayWorkspace({
       {focusedRouteKey !== null ? (
         <div className="flex h-[22rem] shrink-0 flex-col border-t border-line-strong">
           <div className="flex items-baseline gap-3 border-b border-line bg-raised px-4 py-1.5">
-            <p className="eyebrow">On the map</p>
-            <p className="text-small font-semibold">{focusedName ?? 'No route selected'}</p>
+            <p className="eyebrow">{t('day.onTheMap')}</p>
+            <p className="text-small font-semibold">{focusedName ?? t('day.noRouteSelected')}</p>
             <p className="data ml-auto text-tiny text-ink-muted">
-              {routeStops.length} stop{routeStops.length === 1 ? '' : 's'} shown
+              {t('day.stopsShown', { count: routeStops.length })}
             </p>
           </div>
           <SiteMap mode="field" sites={sites} routeStops={routeStops} />

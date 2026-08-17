@@ -62,14 +62,28 @@ export function cityFromAddress(address: string): string {
   return parts.length >= 2 ? (parts[parts.length - 2] ?? address) : address;
 }
 
-export function formatGallons(value: string | number | null): string {
+/**
+ * Number grouping follows the interface language: 1,500 in English, 1.500 in
+ * Turkish.
+ *
+ * Display only. Gallons are *entered* through the keypad, which always produces
+ * an ASCII decimal point, and the API validates that shape — so switching
+ * language can never change what a driver types into what the server rejects.
+ */
+export function formatNumber(value: number, locale: string = 'en'): string {
+  return value.toLocaleString(locale === 'tr' ? 'tr-TR' : 'en-US');
+}
+
+export function formatGallons(value: string | number | null, locale: string = 'en'): string {
   if (value === null) return '—';
   const n = typeof value === 'string' ? Number(value) : value;
   if (!Number.isFinite(n)) return '—';
-  return n % 1 === 0 ? n.toLocaleString('en-US') : n.toFixed(1);
+  return n % 1 === 0 ? formatNumber(n, locale) : formatNumber(Number(n.toFixed(1)), locale);
 }
 
-export function formatCoords(lat: number | null, lng: number | null): string {
-  if (lat === null || lng === null) return 'No GPS fix';
+/** Coordinates stay in the machine's format in every language — they are read
+ *  back to a dispatcher over the radio, not to a spreadsheet. */
+export function formatCoords(lat: number | null, lng: number | null, fallback = 'No GPS fix'): string {
+  if (lat === null || lng === null) return fallback;
   return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 }

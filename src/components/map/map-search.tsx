@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Search, Loader2 } from 'lucide-react';
+import { useT } from '@/lib/i18n/provider';
 
 type Result = { label: string; lat: number; lng: number };
 
 /** Jump the map to an address. Goes through our own /api/geocode rather than
  *  calling Mapbox from the browser. */
 export function MapSearch({ onPick }: { onPick: (coords: { lat: number; lng: number }) => void }) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false);
@@ -54,8 +56,8 @@ export function MapSearch({ onPick }: { onPick: (coords: { lat: number; lng: num
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => setOpen(true)}
-          placeholder="Find an address"
-          aria-label="Find an address"
+          placeholder={t('map.findAddress')}
+          aria-label={t('map.findAddress')}
           className="w-full bg-transparent text-body text-ink placeholder:text-ink-faint focus:outline-none"
         />
         {query ? (
@@ -67,7 +69,7 @@ export function MapSearch({ onPick }: { onPick: (coords: { lat: number; lng: num
             }}
             className="text-micro font-semibold uppercase tracking-wider text-ink-faint hover:text-ink"
           >
-            Clear
+            {t('map.clear')}
           </button>
         ) : null}
       </div>

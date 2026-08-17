@@ -33,7 +33,7 @@ export const createSiteSchema = z.object({
     contactName: optionalText(120),
     contactPhone: optionalText(40),
   }),
-  assets: z.array(assetInputSchema).min(1, 'Add at least one tank.').max(12),
+  assets: z.array(assetInputSchema).min(1, 'validation.atLeastOneTank').max(12),
 });
 
 export const moveSiteSchema = z.object({

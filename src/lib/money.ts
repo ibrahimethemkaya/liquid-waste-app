@@ -16,15 +16,15 @@ export class MoneyError extends Error {}
  *  cash drawer could not represent. */
 export function toCents(input: string): Cents {
   const cleaned = input.trim().replace(/[$,\s]/g, '');
-  if (cleaned === '') throw new MoneyError('Enter an amount.');
+  if (cleaned === '') throw new MoneyError('validation.enterAmount');
   if (!DOLLARS_PATTERN.test(cleaned)) {
-    throw new MoneyError('Enter dollars and cents, like 425 or 425.50.');
+    throw new MoneyError('validation.enterDollars');
   }
 
   const negative = cleaned.startsWith('-');
   const [whole = '0', fraction = ''] = cleaned.replace('-', '').split('.');
   const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-  if (!Number.isSafeInteger(cents)) throw new MoneyError('Amount is out of range.');
+  if (!Number.isSafeInteger(cents)) throw new MoneyError('validation.amountRange');
   return negative ? -cents : cents;
 }
 
@@ -39,7 +39,7 @@ export function tryToCents(input: string): Cents | null {
 }
 
 export function formatCents(cents: Cents, opts: { symbol?: boolean } = {}): string {
-  if (!Number.isInteger(cents)) throw new MoneyError('Cents must be an integer.');
+  if (!Number.isInteger(cents)) throw new MoneyError('validation.centsInteger');
   const symbol = opts.symbol ?? true;
   const negative = cents < 0;
   const abs = Math.abs(cents);
@@ -55,7 +55,7 @@ export function centsToInput(cents: Cents): string {
 
 export function addCents(...values: Cents[]): Cents {
   return values.reduce((sum, v) => {
-    if (!Number.isInteger(v)) throw new MoneyError('Cents must be an integer.');
+    if (!Number.isInteger(v)) throw new MoneyError('validation.centsInteger');
     return sum + v;
   }, 0);
 }
@@ -63,8 +63,8 @@ export function addCents(...values: Cents[]): Cents {
 /** Multiply cents by a quantity, rounding half away from zero — the rule a
  *  US invoice line uses. */
 export function multiplyCents(cents: Cents, quantity: number): Cents {
-  if (!Number.isInteger(cents)) throw new MoneyError('Cents must be an integer.');
-  if (!Number.isFinite(quantity)) throw new MoneyError('Quantity must be finite.');
+  if (!Number.isInteger(cents)) throw new MoneyError('validation.centsInteger');
+  if (!Number.isFinite(quantity)) throw new MoneyError('validation.quantityFinite');
   const product = cents * quantity;
   return product < 0 ? -Math.round(-product) : Math.round(product);
 }

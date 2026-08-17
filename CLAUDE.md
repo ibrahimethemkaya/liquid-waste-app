@@ -75,6 +75,34 @@ Every query filters `deleted_at IS NULL` unless explicitly showing archives.
   server, not just by hiding UI.
 - Never log gate codes, signature images, or customer contact details.
 
+## Language
+
+English and Turkish, chosen with the toggle in the header. The locale is a
+cookie, not a route — there is no `/en` or `/tr` tree, and a bookmarked day
+board opens on the same day in either language.
+
+- **Never write a user-visible string in a component.** Add a key to
+  `src/lib/i18n/en.ts` and its translation to `tr.ts`. TypeScript fails the
+  build on a missing translation; `src/lib/i18n/i18n.test.ts` fails on a
+  dropped `{placeholder}` or a string left in English.
+- **Server code returns keys, not sentences.** The query layer throws
+  `UserFacingError('errors.stopNotYours')`, route handlers pass the key and its
+  vars through `fail()`, and the component that shows the message translates it.
+  A database function has no business knowing what language anyone reads.
+- **Server components:** `const { t, locale } = await getT()`.
+  **Client components:** `const t = useT()`.
+- **Language never moves the operational day.** Timezone decides which moment;
+  locale decides how it is spelled. `formatServiceDateLong(date, tz, locale)` —
+  three separate arguments, and the first two do not depend on the third.
+- **Data is not translated.** Customer names, site names, addresses, vehicle
+  labels and `service_types.name` are records someone typed, in whatever
+  language they typed them. Only the interface changes.
+- The asset codes `GT`/`ST`/`LS` are never translated — they are stencilled on
+  the tank lid.
+- Turkish takes no plural suffix after a number, so `{ one, other }` entries in
+  `tr.ts` are deliberately identical.
+- e2e specs locate by id or role, never by a translated label.
+
 ## Design system — "Dispatch"
 
 Defined once in `src/app/globals.css` as Tailwind v4 `@theme` tokens. Never
@@ -152,7 +180,7 @@ policy, so the SQL is always re-applied after.
 
 ## Directory layout
 
-```
+```text
 src/
   app/
     (auth)/login/       # server action sign-in, iPad-sized
@@ -171,11 +199,13 @@ src/
     seed.ts, seed-data.ts
     apply-sql.ts        # runs supabase/migrations/*.sql in order
   lib/
+    i18n/               # en.ts, tr.ts, the toggle's action, getT / useT
     auth.ts             # requireRole / requirePageRole
     money.ts            # cents arithmetic, the only place money is computed
     time.ts             # region-timezone formatting
     navigation.ts       # Apple Maps hand-off
     api.ts              # route handler plumbing
+    errors.ts           # UserFacingError — carries a key, not a sentence
     env.ts              # public env      env.server.ts  # server-only env
     supabase/           # server and browser clients
     validators/

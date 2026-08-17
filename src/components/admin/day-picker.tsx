@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useT } from '@/lib/i18n/provider';
 import { shiftServiceDate } from '@/lib/time';
 import { cn } from '@/lib/utils';
 
@@ -26,6 +27,7 @@ export function DayPicker({
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
+  const t = useT();
 
   function hrefFor(date: string) {
     const next = new URLSearchParams(params.toString());
@@ -38,14 +40,14 @@ export function DayPicker({
       <div className="flex items-center gap-1">
         <Link
           href={hrefFor(shiftServiceDate(serviceDate, -1))}
-          aria-label="Previous day"
+          aria-label={t('day.previousDay')}
           className="grid size-8 place-items-center rounded-md border border-line-strong bg-raised text-ink-muted hover:border-hivis hover:text-ink"
         >
           <ChevronLeft className="size-4" aria-hidden />
         </Link>
         <Link
           href={hrefFor(shiftServiceDate(serviceDate, 1))}
-          aria-label="Next day"
+          aria-label={t('day.nextDay')}
           className="grid size-8 place-items-center rounded-md border border-line-strong bg-raised text-ink-muted hover:border-hivis hover:text-ink"
         >
           <ChevronRight className="size-4" aria-hidden />
@@ -57,14 +59,14 @@ export function DayPicker({
         <p className="mt-1 flex items-center gap-2">
           {serviceDate === today ? (
             <span className="rounded-sm bg-hivis px-1.5 py-0.5 text-micro font-bold uppercase tracking-wider text-on-hivis">
-              Today
+              {t('day.today')}
             </span>
           ) : (
             <Link
               href={hrefFor(today)}
               className="text-tiny font-semibold text-enroute underline-offset-4 hover:underline"
             >
-              Back to today
+              {t('day.backToToday')}
             </Link>
           )}
           <span className="data text-tiny text-ink-faint">{serviceDate}</span>
@@ -74,7 +76,7 @@ export function DayPicker({
       <input
         type="date"
         value={serviceDate}
-        aria-label="Pick a date"
+        aria-label={t('day.pickDate')}
         onChange={(event) => {
           if (event.target.value) router.push(hrefFor(event.target.value));
         }}
@@ -86,7 +88,7 @@ export function DayPicker({
           screen have to change with it, and that has to be a choice a
           dispatcher makes, not a deploy. */}
       <label className="ml-2 flex items-center gap-2">
-        <span className="eyebrow">Region</span>
+        <span className="eyebrow">{t('day.region')}</span>
         <select
           value={regionId}
           disabled={regions.length <= 1}

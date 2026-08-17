@@ -7,9 +7,15 @@ import { db } from '@/db/client';
 import { users } from '@/db/schema';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
+/**
+ * Sign-in returns dictionary keys rather than sentences. The screen that shows
+ * the message knows which language it is rendering; this action does not, and
+ * should not have to.
+ */
+
 const schema = z.object({
-  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
-  password: z.string().min(1, 'Enter your password.'),
+  email: z.string().trim().toLowerCase().email('login.invalidEmail'),
+  password: z.string().min(1, 'login.missingPassword'),
   // FormData.get() returns null for a field the form did not render, not
   // undefined — so this has to accept null, or every sign-in without a `next`
   // parameter fails validation before it reaches Supabase.
@@ -25,7 +31,7 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
     next: formData.get('next'),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? 'Check the form and try again.' };
+    return { error: parsed.error.issues[0]?.message ?? 'login.checkForm' };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -36,14 +42,14 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
 
   if (error || !data.user) {
     // Deliberately does not say which half was wrong.
-    return { error: 'That email and password do not match an account.' };
+    return { error: 'login.badCredentials' };
   }
 
   const [row] = await db.select().from(users).where(eq(users.authUserId, data.user.id)).limit(1);
 
   if (!row || !row.active) {
     await supabase.auth.signOut();
-    return { error: 'This account is not active. Ask dispatch to turn it back on.' };
+    return { error: 'login.inactive' };
   }
 
   const target =

@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { regions } from '@/db/schema';
 import { requirePageRole } from '@/lib/auth';
+import { getT } from '@/lib/i18n/server';
 import { formatServiceDateShort, serviceDateIn } from '@/lib/time';
 import { getDayBoard, listDrivers, listServiceTypes } from '@/db/queries/routes';
 import { listSitesForMap, listSitesWithAssets } from '@/db/queries/sites';
@@ -18,6 +19,7 @@ export default async function DayPage({
 }) {
   const user = await requirePageRole('admin');
   const params = await searchParams;
+  const { t, locale } = await getT();
 
   const regionList = await db
     .select({ id: regions.id, name: regions.name, stateCode: regions.stateCode, timezone: regions.timezone })
@@ -28,9 +30,9 @@ export default async function DayPage({
   if (!region) {
     return (
       <div className="p-8">
-        <h1 className="text-display font-extrabold tracking-tight">No region configured</h1>
+        <h1 className="text-display font-extrabold tracking-tight">{t('day.noRegionTitle')}</h1>
         <p className="mt-2 text-body text-ink-muted">
-          Run <code className="data">pnpm db:seed</code> to create the first region, then reload.
+          {t('day.noRegionBody', { command: 'pnpm db:seed' })}
         </p>
       </div>
     );
@@ -55,7 +57,7 @@ export default async function DayPage({
         <DayPicker
           serviceDate={serviceDate}
           today={today}
-          formatted={formatServiceDateShort(serviceDate, region.timezone)}
+          formatted={formatServiceDateShort(serviceDate, region.timezone, locale)}
           regions={regionList}
           regionId={region.id}
         />

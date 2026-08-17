@@ -1,11 +1,14 @@
+'use client';
+
 import Link from 'next/link';
 import { MapPin, ArrowRight } from 'lucide-react';
 import type { BoardStop } from '@/db/queries/routes';
 import { AssetBadge, StatusPill } from '@/components/ui/badge';
 import { NavigateButton } from './navigate-button';
 import { buttonClass } from '@/components/ui/button';
+import { useLocale, useT } from '@/lib/i18n/provider';
 import { formatDuration } from '@/lib/time';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 /**
  * The stop the driver is going to next, and the only thing on this screen that
@@ -16,6 +19,8 @@ import { cn } from '@/lib/utils';
  * logic as the small strips on the dispatcher's board. One product, two scales.
  */
 export function CurrentStopCard({ stop }: { stop: BoardStop }) {
+  const t = useT();
+  const locale = useLocale();
   const onSite = stop.status === 'on_site';
 
   return (
@@ -27,10 +32,8 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
             onSite ? 'border-onsite bg-onsite-soft' : 'border-steel bg-hivis',
           )}
         >
-          <span
-            className={cn('eyebrow', onSite ? 'text-onsite' : 'text-on-hivis/70')}
-          >
-            Stop
+          <span className={cn('eyebrow', onSite ? 'text-onsite' : 'text-on-hivis/70')}>
+            {t('field.stop')}
           </span>
           <span
             className={cn(
@@ -45,7 +48,7 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
         <div className="min-w-0 flex-1 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="eyebrow">{onSite ? 'You are here' : 'Next up'}</p>
+              <p className="eyebrow">{onSite ? t('field.youAreHere') : t('field.nextUp')}</p>
               <h2 className="mt-0.5 text-f-title font-extrabold leading-tight tracking-tight">
                 {stop.customerName}
               </h2>
@@ -62,10 +65,12 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <AssetBadge type={stop.assetType} size="lg" />
             <span className="data rounded-sm border border-line bg-base px-2 py-1 text-f-small font-semibold">
-              {stop.capacityGallons.toLocaleString('en-US')} gal
+              {t('common.gallonsShort', { value: formatNumber(stop.capacityGallons, locale) })}
             </span>
             <span className="text-f-small text-ink-muted">{stop.serviceTypeName}</span>
-            <span className="data text-f-small text-ink-faint">{formatDuration(stop.durationMin)}</span>
+            <span className="data text-f-small text-ink-faint">
+              {formatDuration(stop.durationMin, t)}
+            </span>
           </div>
 
           {stop.adminNotes ? (
@@ -82,7 +87,7 @@ export function CurrentStopCard({ stop }: { stop: BoardStop }) {
           href={`/field/job/${stop.id}`}
           className={cn(buttonClass({ variant: 'steel', size: 'act' }), 'gap-2 px-8')}
         >
-          {onSite ? 'Continue' : 'Open job'}
+          {onSite ? t('field.continue') : t('field.openJob')}
           <ArrowRight className="size-5" aria-hidden />
         </Link>
       </div>

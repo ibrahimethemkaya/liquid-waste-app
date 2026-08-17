@@ -5,6 +5,7 @@ import { db } from '@/db/client';
 import { users, type UserRole } from '@/db/schema';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { writeAudit } from './audit';
+import { UserFacingError } from '@/lib/errors';
 
 /**
  * User management. Creating a login needs the Supabase admin API, which needs
@@ -94,7 +95,7 @@ export async function changeUserRole(params: {
   role: UserRole;
 }) {
   if (params.userId === params.actorUserId) {
-    throw new Error('You cannot change your own role.');
+    throw new UserFacingError('errors.cannotChangeOwnRole');
   }
 
   const [target] = await db
@@ -102,7 +103,7 @@ export async function changeUserRole(params: {
     .from(users)
     .where(and(eq(users.id, params.userId), eq(users.organizationId, params.organizationId)))
     .limit(1);
-  if (!target) throw new Error('User not found.');
+  if (!target) throw new UserFacingError('errors.userNotFound');
 
   await db.transaction(async (tx) => {
     await tx.update(users).set({ role: params.role }).where(eq(users.id, params.userId));
@@ -135,7 +136,7 @@ export async function setUserActive(params: {
   active: boolean;
 }) {
   if (params.userId === params.actorUserId && !params.active) {
-    throw new Error('You cannot deactivate your own account.');
+    throw new UserFacingError('errors.cannotDeactivateSelf');
   }
 
   const [target] = await db
@@ -143,7 +144,7 @@ export async function setUserActive(params: {
     .from(users)
     .where(and(eq(users.id, params.userId), eq(users.organizationId, params.organizationId)))
     .limit(1);
-  if (!target) throw new Error('User not found.');
+  if (!target) throw new UserFacingError('errors.userNotFound');
 
   await db.transaction(async (tx) => {
     await tx.update(users).set({ active: params.active }).where(eq(users.id, params.userId));
@@ -183,7 +184,7 @@ export async function resetUserPassword(params: {
     .from(users)
     .where(and(eq(users.id, params.userId), eq(users.organizationId, params.organizationId)))
     .limit(1);
-  if (!target) throw new Error('User not found.');
+  if (!target) throw new UserFacingError('errors.userNotFound');
 
   const supabase = createSupabaseAdminClient(); // service role: setting a password
   const { error } = await supabase.auth.admin.updateUserById(target.authUserId, {

@@ -1,7 +1,8 @@
 'use client';
 
 import { Delete } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useLocale, useT } from '@/lib/i18n/provider';
+import { cn, formatNumber } from '@/lib/utils';
 
 /**
  * Gallons pumped, entered against the tank's own capacity.
@@ -11,6 +12,9 @@ import { cn } from '@/lib/utils';
  * the bar overshoot catches a typo the digits alone would not. And the keypad,
  * because the iPad's own numeric keyboard takes half the screen and puts the
  * decimal point somewhere different depending on the locale.
+ *
+ * The keypad always emits an ASCII '.', in every language. Displayed numbers
+ * are grouped for the reader; the value that travels to the server is not.
  */
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0'] as const;
@@ -24,6 +28,9 @@ export function GallonsInput({
   capacityGallons: number;
   onChange: (next: string) => void;
 }) {
+  const t = useT();
+  const locale = useLocale();
+
   const entered = Number(value);
   const valid = value !== '' && Number.isFinite(entered);
   const fraction = valid && capacityGallons > 0 ? entered / capacityGallons : 0;
@@ -49,13 +56,13 @@ export function GallonsInput({
       <div className="rounded-lg border-2 border-line-strong bg-raised p-4">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">Gallons pumped</p>
+            <p className="eyebrow">{t('job.gallonsPumped')}</p>
             <p className="data mt-1 text-f-huge font-bold leading-none tabular-nums">
               {value || '0'}
             </p>
           </div>
           <p className="data pb-1 text-f-body text-ink-muted">
-            of {capacityGallons.toLocaleString('en-US')} gal
+            {t('common.ofGallons', { value: formatNumber(capacityGallons, locale) })}
           </p>
         </div>
 
@@ -67,9 +74,7 @@ export function GallonsInput({
         </div>
 
         {over ? (
-          <p className="mt-2 text-f-small font-semibold text-skipped">
-            That is more than the tank holds. Check the reading before you continue.
-          </p>
+          <p className="mt-2 text-f-small font-semibold text-skipped">{t('job.overCapacity')}</p>
         ) : null}
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -80,7 +85,7 @@ export function GallonsInput({
               onClick={() => onChange(String(amount))}
               className="data min-h-[44px] rounded-md border border-line-strong bg-base px-4 text-f-small font-semibold hover:border-hivis"
             >
-              {amount.toLocaleString('en-US')}
+              {formatNumber(amount, locale)}
             </button>
           ))}
         </div>
@@ -100,7 +105,7 @@ export function GallonsInput({
         <button
           type="button"
           onClick={() => onChange(value.slice(0, -1))}
-          aria-label="Delete last digit"
+          aria-label={t('job.deleteDigit')}
           className="grid min-h-[60px] place-items-center rounded-md border border-line-strong bg-sunken hover:border-hivis"
         >
           <Delete className="size-6" aria-hidden />

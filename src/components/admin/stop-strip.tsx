@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, Trash2 } from 'lucide-react';
 import type { BoardStop } from '@/db/queries/routes';
 import { AssetBadge, StatusPill } from '@/components/ui/badge';
+import { useLocale, useT } from '@/lib/i18n/provider';
 import { formatDuration } from '@/lib/time';
 import { cn, cityFromAddress, formatGallons } from '@/lib/utils';
 
@@ -41,6 +42,8 @@ export function StopStrip({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: stop.id,
   });
+  const t = useT();
+  const locale = useLocale();
   const [notes, setNotes] = useState(stop.adminNotes ?? '');
   const [editingNotes, setEditingNotes] = useState(false);
 
@@ -71,7 +74,7 @@ export function StopStrip({
               <button
                 type="button"
                 onClick={onRemove}
-                aria-label={`Remove stop ${stop.sequence}`}
+                aria-label={t('day.removeStop', { sequence: stop.sequence })}
                 className="grid size-5 place-items-center rounded-sm text-ink-faint hover:bg-skipped-soft hover:text-skipped"
               >
                 <Trash2 className="size-3" aria-hidden />
@@ -79,7 +82,7 @@ export function StopStrip({
               <button
                 {...attributes}
                 {...listeners}
-                aria-label={`Reorder stop ${stop.sequence}, ${stop.customerName}`}
+                aria-label={t('day.reorderStop', { sequence: stop.sequence, customer: stop.customerName })}
                 className="grid size-5 cursor-grab place-items-center rounded-sm text-ink-faint hover:bg-sunken hover:text-ink active:cursor-grabbing"
               >
                 <GripVertical className="size-3" aria-hidden />
@@ -95,10 +98,10 @@ export function StopStrip({
         <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <StatusPill status={stop.status} />
           <AssetBadge type={stop.assetType} showLabel={false} />
-          <span className="data text-tiny text-ink-faint">{formatDuration(stop.durationMin)}</span>
+          <span className="data text-tiny text-ink-faint">{formatDuration(stop.durationMin, t)}</span>
           {stop.gallonsPumped ? (
             <span className="data text-tiny font-semibold text-completed">
-              {formatGallons(stop.gallonsPumped)} gal
+              {t('common.gallonsShort', { value: formatGallons(stop.gallonsPumped, locale) })}
             </span>
           ) : null}
         </div>
@@ -115,7 +118,7 @@ export function StopStrip({
               setEditingNotes(false);
               if (notes !== (stop.adminNotes ?? '')) onNotesChange(notes);
             }}
-            placeholder="Note for the driver"
+            placeholder={t('day.notePlaceholder')}
             className="mt-1 w-full rounded-sm border border-line-strong bg-raised px-1.5 py-1 text-tiny leading-snug focus:border-hivis focus:outline-none"
           />
         ) : (
@@ -127,7 +130,7 @@ export function StopStrip({
               notes ? 'text-ink' : 'text-ink-faint italic opacity-0 group-hover:opacity-100',
             )}
           >
-            {notes || 'Add a note'}
+            {notes || t('day.addNote')}
           </button>
         )}
       </div>

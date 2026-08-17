@@ -1,7 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import type { BoardStop } from '@/db/queries/routes';
 import { AssetBadge, StatusPill } from '@/components/ui/badge';
+import { useLocale, useT } from '@/lib/i18n/provider';
 import { cityFromAddress, cn, formatGallons } from '@/lib/utils';
 
 const EDGE: Record<BoardStop['assetType'], string> = {
@@ -13,6 +16,8 @@ const EDGE: Record<BoardStop['assetType'], string> = {
 /** A stop further down the day. Finished ones recede but stay tappable — the
  *  driver still needs to look up what they pumped an hour ago. */
 export function StopRow({ stop }: { stop: BoardStop }) {
+  const t = useT();
+  const locale = useLocale();
   const done = stop.status === 'completed' || stop.status === 'skipped';
 
   return (
@@ -38,7 +43,7 @@ export function StopRow({ stop }: { stop: BoardStop }) {
             <AssetBadge type={stop.assetType} showLabel={false} />
             {stop.gallonsPumped ? (
               <span className="data text-f-small font-semibold text-completed">
-                {formatGallons(stop.gallonsPumped)} gal
+                {t('common.gallonsShort', { value: formatGallons(stop.gallonsPumped, locale) })}
               </span>
             ) : (
               <span className="text-f-small text-ink-faint">{stop.serviceTypeName}</span>

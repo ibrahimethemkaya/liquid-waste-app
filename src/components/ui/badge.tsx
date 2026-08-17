@@ -1,10 +1,16 @@
-import { ASSET_TYPE_META, WORK_ORDER_STATUS_META, type AssetType, type WorkOrderStatus } from '@/db/schema';
+'use client';
+
+import { ASSET_TYPE_META, type AssetType, type WorkOrderStatus } from '@/db/schema';
+import { useT } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 
 /**
  * Colour never carries meaning alone here. An asset badge always shows its
  * two-letter code, a status pill always shows its word. That holds up at pin
  * size, in greyscale, and for a driver who cannot separate red from green.
+ *
+ * The code stays untranslated on purpose — GT is what is stencilled on the lid.
+ * The word beside it is what changes language.
  */
 
 const ASSET_CLASS: Record<AssetType, string> = {
@@ -32,7 +38,8 @@ export function AssetBadge({
   showLabel?: boolean;
   className?: string;
 }) {
-  const meta = ASSET_TYPE_META[type];
+  const t = useT();
+
   return (
     <span
       className={cn(
@@ -41,11 +48,12 @@ export function AssetBadge({
         size === 'lg' ? 'px-2.5 py-1 text-f-small' : 'px-1.5 py-0.5 text-micro',
         className,
       )}
+      title={showLabel ? undefined : t(`asset.${type}`)}
     >
       <span className={cn('data font-bold', size === 'lg' ? 'text-f-small' : 'text-micro')}>
-        {meta.code}
+        {ASSET_TYPE_META[type].code}
       </span>
-      {showLabel ? <span className="font-medium">{meta.label}</span> : null}
+      {showLabel ? <span className="font-medium">{t(`asset.${type}`)}</span> : null}
     </span>
   );
 }
@@ -59,6 +67,8 @@ export function StatusPill({
   size?: 'sm' | 'lg';
   className?: string;
 }) {
+  const t = useT();
+
   return (
     <span
       className={cn(
@@ -68,7 +78,7 @@ export function StatusPill({
         className,
       )}
     >
-      {WORK_ORDER_STATUS_META[status].label}
+      {t(`status.${status}`)}
     </span>
   );
 }

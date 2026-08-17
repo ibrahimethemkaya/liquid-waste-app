@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import { requirePageRole } from '@/lib/auth';
 import { publicEnv } from '@/lib/env';
+import { getT } from '@/lib/i18n/server';
 import { signOut } from '@/app/(auth)/login/actions';
 import { AdminNav } from '@/components/admin/admin-nav';
+import { LanguageToggle } from '@/components/ui/language-toggle';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requirePageRole('admin');
+  const { t } = await getT();
 
   return (
     <div data-surface="admin" className="flex min-h-dvh flex-col bg-base">
@@ -21,12 +24,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
         <AdminNav />
 
-        <div className="ml-auto flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-3">
+          <LanguageToggle surface="admin" />
           <Link
             href="/field/today"
             className="text-tiny font-medium text-steel-soft/80 underline-offset-4 hover:text-raised hover:underline"
           >
-            View field screens
+            {t('nav.viewFieldScreens')}
           </Link>
           <span className="hidden items-center gap-2 text-tiny text-steel-soft/80 lg:flex">
             {user.fullName}
@@ -36,7 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               type="submit"
               className="h-7 rounded-sm border border-steel-soft/25 px-2.5 text-tiny font-medium text-steel-soft hover:border-hivis hover:text-hivis"
             >
-              Sign out
+              {t('common.signOut')}
             </button>
           </form>
         </div>

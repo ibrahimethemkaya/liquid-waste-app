@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, Textarea, FieldRow } from '@/components/ui/field';
-import { ASSET_TYPE_META, type AssetType } from '@/db/schema';
+import type { AssetType } from '@/db/schema';
+import { useLocale, useT } from '@/lib/i18n/provider';
 import { formatDuration } from '@/lib/time';
+import { formatNumber } from '@/lib/utils';
 
 type SiteAsset = {
   siteId: string;
@@ -37,6 +39,8 @@ export function AddJobForm({
   serviceDate: string;
 }) {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [customerId, setCustomerId] = useState('');
   const [siteId, setSiteId] = useState('');
@@ -93,14 +97,14 @@ export function AddJobForm({
       });
       if (!response.ok) {
         const body = (await response.json()) as { error?: string };
-        setError(body.error ?? 'Could not add that job.');
+        setError(body.error ?? 'addJob.failed');
         return;
       }
       reset();
       setOpen(false);
       router.refresh();
     } catch {
-      setError('Could not reach the server. Try again.');
+      setError('addJob.unreachable');
     } finally {
       setSaving(false);
     }
@@ -110,7 +114,7 @@ export function AddJobForm({
     return (
       <Button variant="primary" onClick={() => setOpen(true)}>
         <Plus className="size-3.5" aria-hidden />
-        Add job
+        {t('addJob.open')}
       </Button>
     );
   }
@@ -122,8 +126,8 @@ export function AddJobForm({
     >
       <div className="mb-3 flex items-start justify-between">
         <div>
-          <p className="eyebrow">Add job</p>
-          <h2 className="mt-0.5 text-lead font-bold tracking-tight">New stop for this day</h2>
+          <p className="eyebrow">{t('addJob.open')}</p>
+          <h2 className="mt-0.5 text-lead font-bold tracking-tight">{t('addJob.title')}</h2>
         </div>
         <button
           type="button"
@@ -131,14 +135,14 @@ export function AddJobForm({
             setOpen(false);
             reset();
           }}
-          aria-label="Close"
+          aria-label={t('common.close')}
           className="grid size-8 place-items-center rounded-sm text-ink-muted hover:bg-sunken hover:text-ink"
         >
           <X className="size-4" aria-hidden />
         </button>
       </div>
 
-      <FieldRow label="Customer">
+      <FieldRow label={t('addJob.customer')}>
         <Select
           value={customerId}
           onChange={(event) => {
@@ -148,7 +152,7 @@ export function AddJobForm({
           }}
           required
         >
-          <option value="">Choose a customer</option>
+          <option value="">{t('addJob.chooseCustomer')}</option>
           {customers.map((customer) => (
             <option key={customer.id} value={customer.id}>
               {customer.name}
@@ -157,7 +161,7 @@ export function AddJobForm({
         </Select>
       </FieldRow>
 
-      <FieldRow label="Site">
+      <FieldRow label={t('addJob.site')}>
         <Select
           value={siteId}
           onChange={(event) => {
@@ -167,7 +171,7 @@ export function AddJobForm({
           disabled={!customerId}
           required
         >
-          <option value="">{customerId ? 'Choose a site' : 'Pick a customer first'}</option>
+          <option value="">{customerId ? t('addJob.chooseSite') : t('addJob.pickCustomerFirst')}</option>
           {sites.map((site) => (
             <option key={site.id} value={site.id}>
               {site.name}
@@ -176,37 +180,37 @@ export function AddJobForm({
         </Select>
       </FieldRow>
 
-      <FieldRow label="Tank">
+      <FieldRow label={t('addJob.tank')}>
         <Select
           value={assetId}
           onChange={(event) => setAssetId(event.target.value)}
           disabled={!siteId}
           required
         >
-          <option value="">{siteId ? 'Choose a tank' : 'Pick a site first'}</option>
+          <option value="">{siteId ? t('addJob.chooseTank') : t('addJob.pickSiteFirst')}</option>
           {assets.map((asset) => (
             <option key={asset.assetId} value={asset.assetId}>
-              {ASSET_TYPE_META[asset.assetType].label}
+              {t(`asset.${asset.assetType}`)}
               {asset.assetLabel ? ` — ${asset.assetLabel}` : ''} ·{' '}
-              {asset.capacityGallons.toLocaleString('en-US')} gal
+              {t('common.gallonsShort', { value: formatNumber(asset.capacityGallons, locale) })}
             </option>
           ))}
         </Select>
       </FieldRow>
 
-      <FieldRow label="Service">
+      <FieldRow label={t('addJob.service')}>
         <Select value={serviceTypeId} onChange={(event) => setServiceTypeId(event.target.value)} required>
           {serviceTypes.map((type) => (
             <option key={type.id} value={type.id}>
-              {type.name} · {formatDuration(type.defaultDurationMin)}
+              {type.name} · {formatDuration(type.defaultDurationMin, t)}
             </option>
           ))}
         </Select>
       </FieldRow>
 
-      <FieldRow label="Driver" hint="Leave unassigned to park it on the board.">
+      <FieldRow label={t('addJob.driver')} hint={t('addJob.driverHint')}>
         <Select value={assignedUserId} onChange={(event) => setAssignedUserId(event.target.value)}>
-          <option value="">Unassigned</option>
+          <option value="">{t('day.unassigned')}</option>
           {drivers.map((driver) => (
             <option key={driver.id} value={driver.id}>
               {driver.fullName}
@@ -215,23 +219,23 @@ export function AddJobForm({
         </Select>
       </FieldRow>
 
-      <FieldRow label="Note for the driver">
+      <FieldRow label={t('addJob.note')}>
         <Textarea
           value={adminNotes}
           onChange={(event) => setAdminNotes(event.target.value)}
           rows={2}
-          placeholder="Call ahead — the loading dock is blocked before 9."
+          placeholder={t('addJob.notePlaceholder')}
         />
       </FieldRow>
 
       {error ? (
         <p role="alert" className="mb-3 rounded-md border border-skipped/30 bg-skipped-soft px-3 py-2 text-small text-skipped">
-          {error}
+          {t(error)}
         </p>
       ) : null}
 
       <Button type="submit" variant="primary" full disabled={saving || !assetId}>
-        {saving ? 'Adding…' : 'Add to the day'}
+        {saving ? t('addJob.submitting') : t('addJob.submit')}
       </Button>
     </form>
   );

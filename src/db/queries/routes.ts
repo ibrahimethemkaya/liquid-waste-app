@@ -16,6 +16,7 @@ import {
   type WorkOrderStatus,
 } from '@/db/schema';
 import { writeAudit } from './audit';
+import { UserFacingError } from '@/lib/errors';
 
 /**
  * The day's plan: routes and the stops on them.
@@ -348,7 +349,7 @@ export async function applyBoardOrder(params: {
       .where(and(eq(workOrders.organizationId, params.organizationId), inArray(workOrders.id, allIds)));
 
     if (owned.length !== allIds.length) {
-      throw new Error('Some stops in that layout do not exist.');
+      throw new UserFacingError('errors.layoutUnknownStops');
     }
 
     // Park every affected row out of the way of the unique index.
@@ -407,7 +408,7 @@ export async function updateStopNotes(params: {
         and(eq(workOrders.id, params.workOrderId), eq(workOrders.organizationId, params.organizationId)),
       )
       .limit(1);
-    if (!before) throw new Error('Stop not found.');
+    if (!before) throw new UserFacingError('errors.stopNotFound');
 
     await tx
       .update(workOrders)
@@ -442,9 +443,9 @@ export async function removeStop(params: {
         and(eq(workOrders.id, params.workOrderId), eq(workOrders.organizationId, params.organizationId)),
       )
       .limit(1);
-    if (!stop) throw new Error('Stop not found.');
+    if (!stop) throw new UserFacingError('errors.stopNotFound');
     if (stop.status === 'completed') {
-      throw new Error('This stop is already complete. It stays on the record.');
+      throw new UserFacingError('errors.stopCompletedStays');
     }
 
     await tx.delete(workOrders).where(eq(workOrders.id, params.workOrderId));

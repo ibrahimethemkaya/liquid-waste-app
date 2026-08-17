@@ -41,7 +41,7 @@ export async function GET(request: Request) {
 
     const response = await fetch(endpoint, { next: { revalidate: 3600 } });
     if (!response.ok) {
-      return ok({ results: [], error: 'Address lookup is unavailable right now.' }, 200);
+      return ok({ results: [], error: 'errors.geocodeUnavailable' }, 200);
     }
 
     const data = (await response.json()) as { features?: Feature[] };

@@ -71,6 +71,19 @@ tutmaz — buradakilerin çoğu ancak gerçek cihazda anlaşılır.
       güncelleniyor
 - [ ] "Can't do it" → sebep zorunlu, durum "Skipped" oluyor
 
+## Dil
+
+- [ ] Sağ üstteki **TR** tuşuna bas → tüm ekran Türkçeye geçiyor
+- [ ] Tarih de Türkçeleşiyor ("17 Ağustos Pazartesi")
+- [ ] Sayfayı yenile → Türkçe kalıyor (çerezde saklanıyor)
+- [ ] Başka bir ekrana geç → hâlâ Türkçe
+- [ ] Çıkış yapıp tekrar gir → hâlâ Türkçe
+- [ ] Türkçedeyken bir hata tetikle (ör. açık işi olan sahayı arşivle) →
+      hata mesajı da Türkçe
+- [ ] Türkçedeyken hiçbir buton 44pt altına düşmüyor (Türkçe kelimeler daha uzun)
+- [ ] Müşteri adları, adresler, servis tipi adları **çevrilmiyor** — bunlar veri,
+      arayüz değil. Servis tiplerini Türkçe istersen veritabanında Türkçe yaz.
+
 ## Bölge ve zaman
 
 - [ ] Saha başlığındaki tarih Maryland saatine göre (Mac saatini değiştirip

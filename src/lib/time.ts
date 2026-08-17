@@ -3,12 +3,25 @@
  * human reads is rendered in the region's IANA timezone, which arrives as a
  * parameter — never from the browser. A truck can cross a timezone line and a
  * dispatcher can travel; neither may change what "today" means for a route.
+ *
+ * Language is a second, separate parameter. The timezone decides *which*
+ * moment is shown; the locale decides how that moment is spelled. Mixing the
+ * two would mean switching to Turkish moved the operational day.
  */
 
 import { formatInTimeZone, toZonedTime, fromZonedTime } from 'date-fns-tz';
+import { enUS, tr as trDate } from 'date-fns/locale';
+import type { Locale as AppLocale } from '@/lib/i18n/config';
+import type { T } from '@/lib/i18n/translate';
 
 /** A plain calendar date, `YYYY-MM-DD`, matching Postgres `date`. */
 export type ServiceDate = string;
+
+const DATE_LOCALES = { en: enUS, tr: trDate };
+
+function dateLocale(locale: AppLocale = 'en') {
+  return DATE_LOCALES[locale] ?? enUS;
+}
 
 /** The operational day for an instant, in the region's timezone. */
 export function serviceDateIn(timeZone: string, instant: Date = new Date()): ServiceDate {
@@ -34,26 +47,66 @@ export function serviceDateStart(date: ServiceDate, timeZone: string): Date {
   return fromZonedTime(`${date}T00:00:00`, timeZone);
 }
 
-export function formatTime(instant: Date | string, timeZone: string): string {
-  return formatInTimeZone(new Date(instant), timeZone, 'h:mm a');
+export function formatTime(instant: Date | string, timeZone: string, locale?: AppLocale): string {
+  return formatInTimeZone(new Date(instant), timeZone, locale === 'tr' ? 'HH:mm' : 'h:mm a', {
+    locale: dateLocale(locale),
+  });
 }
 
-export function formatTimeWithZone(instant: Date | string, timeZone: string): string {
-  return formatInTimeZone(new Date(instant), timeZone, 'h:mm a zzz');
+export function formatTimeWithZone(
+  instant: Date | string,
+  timeZone: string,
+  locale?: AppLocale,
+): string {
+  return formatInTimeZone(
+    new Date(instant),
+    timeZone,
+    locale === 'tr' ? 'HH:mm zzz' : 'h:mm a zzz',
+    { locale: dateLocale(locale) },
+  );
 }
 
-export function formatDateTime(instant: Date | string, timeZone: string): string {
-  return formatInTimeZone(new Date(instant), timeZone, 'MMM d, yyyy · h:mm a zzz');
+export function formatDateTime(
+  instant: Date | string,
+  timeZone: string,
+  locale?: AppLocale,
+): string {
+  return formatInTimeZone(
+    new Date(instant),
+    timeZone,
+    locale === 'tr' ? "d MMMM yyyy · HH:mm zzz" : 'MMM d, yyyy · h:mm a zzz',
+    { locale: dateLocale(locale) },
+  );
 }
 
-/** "Wednesday, August 19" — the field header, where the year is noise. */
-export function formatServiceDateLong(date: ServiceDate, timeZone: string): string {
-  return formatInTimeZone(serviceDateStart(date, timeZone), timeZone, 'EEEE, MMMM d');
+/** "Wednesday, August 19" / "19 Ağustos Çarşamba" — the field header, where the
+ *  year is noise. */
+export function formatServiceDateLong(
+  date: ServiceDate,
+  timeZone: string,
+  locale?: AppLocale,
+): string {
+  return formatInTimeZone(
+    serviceDateStart(date, timeZone),
+    timeZone,
+    locale === 'tr' ? 'd MMMM EEEE' : 'EEEE, MMMM d',
+    { locale: dateLocale(locale) },
+  );
 }
 
-/** "Wed Aug 19, 2026" — the dispatcher's date picker, where it is not. */
-export function formatServiceDateShort(date: ServiceDate, timeZone: string): string {
-  return formatInTimeZone(serviceDateStart(date, timeZone), timeZone, 'EEE MMM d, yyyy');
+/** "Wed Aug 19, 2026" / "19 Ağu 2026 Çar" — the dispatcher's date picker, where
+ *  it is not. */
+export function formatServiceDateShort(
+  date: ServiceDate,
+  timeZone: string,
+  locale?: AppLocale,
+): string {
+  return formatInTimeZone(
+    serviceDateStart(date, timeZone),
+    timeZone,
+    locale === 'tr' ? 'd MMM yyyy EEE' : 'EEE MMM d, yyyy',
+    { locale: dateLocale(locale) },
+  );
 }
 
 export function isToday(date: ServiceDate, timeZone: string): boolean {
@@ -65,11 +118,14 @@ export function minutesBetween(from: Date | string, to: Date | string = new Date
   return Math.round((new Date(to).getTime() - new Date(from).getTime()) / 60_000);
 }
 
-export function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
+/** Durations are words, not dates, so they come from the dictionary. */
+export function formatDuration(minutes: number, t: T): string {
+  if (minutes < 60) return t('common.minutes', { count: minutes });
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`;
+  return rest === 0
+    ? t('common.hours', { count: hours })
+    : t('common.hoursMinutes', { hours, minutes: rest });
 }
 
 /** Local wall-clock time in a zone, for "is this driver still on shift" style

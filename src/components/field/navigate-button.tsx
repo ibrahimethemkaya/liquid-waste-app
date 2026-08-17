@@ -2,6 +2,7 @@
 
 import { Navigation } from 'lucide-react';
 import { appleMapsHref, appleMapsScheme } from '@/lib/navigation';
+import { useT } from '@/lib/i18n/provider';
 import { buttonClass } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +16,7 @@ import { cn } from '@/lib/utils';
 export function NavigateButton({
   lat,
   lng,
-  label = 'Navigate',
+  label,
   size = 'act',
 }: {
   lat: number;
@@ -23,6 +24,7 @@ export function NavigateButton({
   label?: string;
   size?: 'act' | 'touch';
 }) {
+  const t = useT();
   return (
     <a
       href={appleMapsHref(lat, lng)}
@@ -36,7 +38,7 @@ export function NavigateButton({
       className={cn(buttonClass({ variant: 'primary', size, full: true }), 'gap-3')}
     >
       <Navigation className="size-6" aria-hidden />
-      {label}
+      {label ?? t('field.navigate')}
     </a>
   );
 }

@@ -2,11 +2,11 @@
 
 import { Phone, X, Pencil, Archive, Navigation } from 'lucide-react';
 import type { MapSite } from '@/db/queries/sites';
-import { ASSET_TYPE_META } from '@/db/schema';
 import { AssetBadge } from '@/components/ui/badge';
 import { GateCode } from '@/components/ui/gate-code';
 import { Button } from '@/components/ui/button';
-import { formatPhone, telHref } from '@/lib/utils';
+import { useLocale, useT } from '@/lib/i18n/provider';
+import { formatNumber, formatPhone, telHref } from '@/lib/utils';
 import { appleMapsHref } from '@/lib/navigation';
 
 /**
@@ -27,6 +27,8 @@ export function SiteDetailPanel({
   onEdit?: () => void;
   onArchive?: () => void;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const isField = mode === 'field';
   const phone = formatPhone(site.contactPhone);
   const tel = telHref(site.contactPhone);
@@ -58,7 +60,7 @@ export function SiteDetailPanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close details"
+          aria-label={t('map.closeDetails')}
           className="grid size-8 shrink-0 place-items-center rounded-sm text-ink-muted hover:bg-sunken hover:text-ink"
         >
           <X className="size-4" aria-hidden />
@@ -66,7 +68,7 @@ export function SiteDetailPanel({
       </header>
 
       <div className="flex-1 px-4 py-4">
-        <p className="eyebrow">Address</p>
+        <p className="eyebrow">{t('map.address')}</p>
         <p className={isField ? 'mt-1 text-f-body leading-snug' : 'mt-1 text-body leading-snug'}>
           {site.address}
         </p>
@@ -75,11 +77,11 @@ export function SiteDetailPanel({
           className="mt-2 inline-flex items-center gap-1.5 text-small font-semibold text-enroute underline-offset-4 hover:underline"
         >
           <Navigation className="size-3.5" aria-hidden />
-          Open in Maps
+          {t('map.openInMaps')}
         </a>
 
         <div className="mt-5">
-          <p className="eyebrow">Tanks</p>
+          <p className="eyebrow">{t('asset.tanks')}</p>
           <ul className="mt-2 space-y-2">
             {site.assets.map((asset) => (
               <li
@@ -89,7 +91,7 @@ export function SiteDetailPanel({
                 <div className="flex items-center justify-between gap-2">
                   <AssetBadge type={asset.assetType} size={isField ? 'lg' : 'sm'} />
                   <span className={isField ? 'data text-f-small font-semibold' : 'data text-small font-semibold'}>
-                    {asset.capacityGallons.toLocaleString('en-US')} gal
+                    {t('common.gallonsShort', { value: formatNumber(asset.capacityGallons, locale) })}
                   </span>
                 </div>
                 {asset.label ? (
@@ -105,14 +107,14 @@ export function SiteDetailPanel({
               </li>
             ))}
             {site.assets.length === 0 ? (
-              <li className="text-small text-ink-faint">No tanks recorded at this site yet.</li>
+              <li className="text-small text-ink-faint">{t('asset.noTanks')}</li>
             ) : null}
           </ul>
         </div>
 
         {site.accessNotes ? (
           <div className="mt-5">
-            <p className="eyebrow">Getting in</p>
+            <p className="eyebrow">{t('map.gettingIn')}</p>
             <p
               className={
                 isField
@@ -126,20 +128,18 @@ export function SiteDetailPanel({
         ) : null}
 
         <div className="mt-5">
-          <p className="eyebrow">Gate code</p>
+          <p className="eyebrow">{t('map.gateCode')}</p>
           <div className="mt-1.5">
             <GateCode code={site.gateCode} size={isField ? 'field' : 'admin'} />
           </div>
           {isField && !site.gateCode ? (
-            <p className="mt-1.5 text-f-small text-ink-faint">
-              Gate codes show for the stops on your own route.
-            </p>
+            <p className="mt-1.5 text-f-small text-ink-faint">{t('map.ownStopsOnly')}</p>
           ) : null}
         </div>
 
         {site.contactName || phone ? (
           <div className="mt-5">
-            <p className="eyebrow">Site contact</p>
+            <p className="eyebrow">{t('map.siteContact')}</p>
             {site.contactName ? (
               <p className={isField ? 'mt-1 text-f-body' : 'mt-1 text-body'}>{site.contactName}</p>
             ) : null}
@@ -165,13 +165,13 @@ export function SiteDetailPanel({
           {onEdit ? (
             <Button variant="outline" onClick={onEdit} className="flex-1">
               <Pencil className="size-3.5" aria-hidden />
-              Edit site
+              {t('map.editSite')}
             </Button>
           ) : null}
           {onArchive ? (
             <Button variant="danger" onClick={onArchive}>
               <Archive className="size-3.5" aria-hidden />
-              Archive
+              {t('map.archive')}
             </Button>
           ) : null}
         </footer>
@@ -179,8 +179,8 @@ export function SiteDetailPanel({
 
       {mode === 'admin' ? (
         <p className="border-t border-line px-4 py-2 text-micro text-ink-faint">
-          {site.assets.length} tank{site.assets.length === 1 ? '' : 's'} ·{' '}
-          {ASSET_TYPE_META[site.primaryAssetType].label} is the largest
+          {t('asset.tankCount', { count: site.assets.length })} ·{' '}
+          {t('asset.largest', { type: t(`asset.${site.primaryAssetType}`) })}
         </p>
       ) : null}
     </aside>

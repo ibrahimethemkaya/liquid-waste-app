@@ -2,16 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useT } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 
 const TABS = [
-  { href: '/admin/day', label: 'Day board' },
-  { href: '/admin/map', label: 'Locations' },
-  { href: '/admin/users', label: 'People' },
+  { href: '/admin/day', key: 'nav.dayBoard' },
+  { href: '/admin/map', key: 'nav.locations' },
+  { href: '/admin/users', key: 'nav.people' },
 ] as const;
 
 export function AdminNav() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <nav className="flex h-full items-stretch gap-0.5">
@@ -27,7 +29,7 @@ export function AdminNav() {
               active ? 'text-raised' : 'text-steel-soft/70 hover:text-raised',
             )}
           >
-            {tab.label}
+            {t(tab.key)}
             {/* The active tab is marked at the bottom edge, where a strip sits
                 in its slot on a dispatch board. */}
             {active ? (

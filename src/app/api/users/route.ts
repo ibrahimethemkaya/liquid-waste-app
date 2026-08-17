@@ -4,12 +4,12 @@ import { fail, ok, parseBody } from '@/lib/api';
 import { createUser } from '@/db/queries/users';
 
 const createSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
-  fullName: z.string().trim().min(2, 'Enter their name.').max(120),
+  email: z.string().trim().toLowerCase().email('login.invalidEmail'),
+  fullName: z.string().trim().min(2, 'validation.enterName').max(120),
   role: z.enum(['admin', 'field_user']),
   temporaryPassword: z
     .string()
-    .min(12, 'Use at least 12 characters — this is typed once on a truck iPad.')
+    .min(12, 'validation.passwordLength')
     .max(72),
 });
 

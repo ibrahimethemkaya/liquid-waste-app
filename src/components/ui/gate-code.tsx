@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { KeyRound } from 'lucide-react';
+import { useT } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 
 /**
@@ -21,6 +22,7 @@ export function GateCode({
   size?: 'field' | 'admin';
   className?: string;
 }) {
+  const t = useT();
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function GateCode({
   if (!code) {
     return (
       <span className={cn('text-ink-faint', size === 'field' ? 'text-f-small' : 'text-small', className)}>
-        No gate code
+        {t('gateCode.none')}
       </span>
     );
   }
@@ -43,7 +45,7 @@ export function GateCode({
     <button
       type="button"
       onClick={() => setRevealed((v) => !v)}
-      aria-label={revealed ? 'Hide gate code' : 'Reveal gate code'}
+      aria-label={revealed ? t('gateCode.hide') : t('gateCode.reveal')}
       className={cn(
         'inline-flex items-center gap-2 rounded-md border border-line-strong bg-sunken font-semibold',
         'hover:border-hivis',
@@ -57,7 +59,7 @@ export function GateCode({
       </span>
       {!revealed ? (
         <span className={cn('font-medium text-ink-faint', isField ? 'text-f-small' : 'text-micro')}>
-          Tap to show
+          {t('gateCode.tapToShow')}
         </span>
       ) : null}
     </button>

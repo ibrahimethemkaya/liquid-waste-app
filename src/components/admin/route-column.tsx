@@ -2,6 +2,7 @@
 
 import { useDroppable } from '@dnd-kit/core';
 import { Crosshair } from 'lucide-react';
+import { useT } from '@/lib/i18n/provider';
 import { formatDuration } from '@/lib/time';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +25,7 @@ export function RouteColumn({
   onFocusMap: () => void;
   children: React.ReactNode;
 }) {
+  const t = useT();
   const { setNodeRef, isOver } = useDroppable({ id });
 
   return (
@@ -44,12 +46,12 @@ export function RouteColumn({
             {vehicleLabel}
           </span>
         ) : null}
-        <span className="data ml-auto text-tiny text-ink-faint">{formatDuration(minutes)}</span>
+        <span className="data ml-auto text-tiny text-ink-faint">{formatDuration(minutes, t)}</span>
         {!unassigned ? (
           <button
             type="button"
             onClick={onFocusMap}
-            aria-label={`Show ${name}'s route on the map`}
+            aria-label={t('day.focusRoute', { name })}
             className="grid size-6 place-items-center rounded-sm text-ink-faint hover:bg-sunken hover:text-ink"
           >
             <Crosshair className="size-3.5" aria-hidden />

@@ -24,7 +24,7 @@ const reportSchema = z.object({
   gallonsPumped: z
     .string()
     .trim()
-    .regex(/^\d{1,7}(\.\d{1,2})?$/, 'Enter gallons, like 350 or 350.5'),
+    .regex(/^\d{1,7}(\.\d{1,2})?$/, 'validation.enterGallons'),
   fieldNotes: z
     .string()
     .trim()
@@ -37,7 +37,7 @@ const reportSchema = z.object({
 
 const skipSchema = z.object({
   action: z.literal('skip'),
-  reason: z.string().trim().min(3, 'Say what stopped you.').max(500),
+  reason: z.string().trim().min(3, 'validation.sayWhatStopped').max(500),
 });
 
 const bodySchema = z.discriminatedUnion('action', [arriveSchema, reportSchema, skipSchema]);

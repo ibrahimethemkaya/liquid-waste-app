@@ -4,6 +4,7 @@ import { and, asc, eq, isNull, sql as raw } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { assets, customers, routes, sites, workOrders, type AssetType } from '@/db/schema';
 import { writeAudit } from './audit';
+import { UserFacingError } from '@/lib/errors';
 
 /**
  * The location catalogue: customers, sites and their tanks.
@@ -268,7 +269,7 @@ export async function moveSite(params: {
       .from(sites)
       .where(and(eq(sites.id, params.siteId), eq(sites.organizationId, params.organizationId)))
       .limit(1);
-    if (!before) throw new Error('Site not found.');
+    if (!before) throw new UserFacingError('errors.siteNotFound');
 
     await tx
       .update(sites)
@@ -311,7 +312,7 @@ export async function updateSite(params: {
       .from(sites)
       .where(and(eq(sites.id, params.siteId), eq(sites.organizationId, params.organizationId)))
       .limit(1);
-    if (!before) throw new Error('Site not found.');
+    if (!before) throw new UserFacingError('errors.siteNotFound');
 
     await tx.update(sites).set(params.patch).where(eq(sites.id, params.siteId));
 
@@ -352,9 +353,9 @@ export async function softDeleteSite(params: {
       .where(and(eq(assets.siteId, params.siteId), raw`${workOrders.status} in ('scheduled','en_route','on_site')`));
 
     if (count > 0) {
-      throw new Error(
-        `This site has ${count} stop${count === 1 ? '' : 's'} still open on a route. Remove them first.`,
-      );
+      // A key, not a sentence. The screen that catches this knows which
+      // language it is rendering; a query does not.
+      throw new UserFacingError('errors.siteHasOpenStops', { count });
     }
 
     const now = new Date();

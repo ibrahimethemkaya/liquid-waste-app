@@ -4,7 +4,7 @@ import { fail, ok, parseBody } from '@/lib/api';
 import { addStop, applyBoardOrder } from '@/db/queries/routes';
 
 const addSchema = z.object({
-  serviceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
+  serviceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'validation.pickDate'),
   assignedUserId: z.string().uuid().nullable(),
   assetId: z.string().uuid(),
   serviceTypeId: z.string().uuid(),

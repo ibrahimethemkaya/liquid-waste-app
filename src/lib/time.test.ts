@@ -7,6 +7,7 @@ import {
   shiftServiceDate,
   yearIn,
 } from './time';
+import { createTranslator } from '@/lib/i18n/translate';
 
 // These strings appear here and in the seed only. Every other file reads the
 // timezone from regions.timezone.
@@ -71,10 +72,40 @@ describe('rendering', () => {
 });
 
 describe('formatDuration', () => {
+  const en = createTranslator('en');
+  const turkish = createTranslator('tr');
+
   it('reads like a dispatcher says it', () => {
-    expect(formatDuration(25)).toBe('25 min');
-    expect(formatDuration(60)).toBe('1 hr');
-    expect(formatDuration(105)).toBe('1 hr 45 min');
-    expect(formatDuration(0)).toBe('0 min');
+    expect(formatDuration(25, en)).toBe('25 min');
+    expect(formatDuration(60, en)).toBe('1 hr');
+    expect(formatDuration(105, en)).toBe('1 hr 45 min');
+    expect(formatDuration(0, en)).toBe('0 min');
+  });
+
+  it('reads like a Turkish dispatcher says it', () => {
+    expect(formatDuration(25, turkish)).toBe('25 dk');
+    expect(formatDuration(60, turkish)).toBe('1 sa');
+    expect(formatDuration(105, turkish)).toBe('1 sa 45 dk');
+  });
+});
+
+describe('language changes the words, never the moment', () => {
+  const instant = new Date('2026-08-17T18:30:00Z');
+
+  it('renders the same instant in both languages', () => {
+    expect(formatTimeWithZone(instant, EAST, 'en')).toBe('2:30 PM EDT');
+    // 24-hour clock, but the same 14:30 EDT.
+    expect(formatTimeWithZone(instant, EAST, 'tr')).toMatch(/^14:30/);
+  });
+
+  it('spells the date differently and dates it identically', () => {
+    expect(formatServiceDateLong('2026-08-17', EAST, 'en')).toBe('Monday, August 17');
+    expect(formatServiceDateLong('2026-08-17', EAST, 'tr')).toBe('17 Ağustos Pazartesi');
+  });
+
+  it('does not let the language shift the operational day', () => {
+    // The timezone decides which day it is. Nothing about the locale can move
+    // it — a driver switching to Turkish must not switch shifts.
+    expect(serviceDateIn(EAST, new Date('2026-01-01T02:00:00Z'))).toBe('2025-12-31');
   });
 });

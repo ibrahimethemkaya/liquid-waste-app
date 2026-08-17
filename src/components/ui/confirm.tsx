@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from './button';
+import { useT } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 
 /**
@@ -18,7 +19,7 @@ export function Confirm({
   title,
   body,
   confirmLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel,
   destructive = false,
   busy = false,
   onConfirm,
@@ -34,6 +35,7 @@ export function Confirm({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function Confirm({
         <div className="mt-2 text-body text-ink-muted">{body}</div>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={onCancel} disabled={busy}>
-            {cancelLabel}
+            {cancelLabel ?? t('common.cancel')}
           </Button>
           <Button
             variant={destructive ? 'danger' : 'primary'}
@@ -69,7 +71,7 @@ export function Confirm({
             disabled={busy}
             autoFocus
           >
-            {busy ? 'Working…' : confirmLabel}
+            {busy ? t('common.working') : confirmLabel}
           </Button>
         </div>
       </div>

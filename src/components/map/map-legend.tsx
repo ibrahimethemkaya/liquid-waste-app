@@ -1,4 +1,7 @@
+'use client';
+
 import { ASSET_TYPE_META, type AssetType } from '@/db/schema';
+import { useT } from '@/lib/i18n/provider';
 
 const TYPES = Object.keys(ASSET_TYPE_META) as AssetType[];
 
@@ -9,6 +12,7 @@ const DOT: Record<AssetType, string> = {
 };
 
 export function MapLegend({ mode, hasRoute }: { mode: 'admin' | 'field'; hasRoute: boolean }) {
+  const t = useT();
   const isField = mode === 'field';
 
   return (
@@ -19,7 +23,7 @@ export function MapLegend({ mode, hasRoute }: { mode: 'admin' | 'field'; hasRout
           : 'rounded-md border border-line bg-raised/95 px-2.5 py-2 shadow-strip'
       }
     >
-      <p className="eyebrow mb-1.5">Tank type</p>
+      <p className="eyebrow mb-1.5">{t('asset.tankType')}</p>
       <ul className={isField ? 'space-y-1.5' : 'space-y-1'}>
         {TYPES.map((type) => (
           <li key={type} className="flex items-center gap-2">
@@ -31,7 +35,7 @@ export function MapLegend({ mode, hasRoute }: { mode: 'admin' | 'field'; hasRout
                 {ASSET_TYPE_META[type].code}
               </span>
             </span>
-            <span className={isField ? 'text-f-small' : 'text-tiny'}>{ASSET_TYPE_META[type].label}</span>
+            <span className={isField ? 'text-f-small' : 'text-tiny'}>{t(`asset.${type}`)}</span>
           </li>
         ))}
         {hasRoute ? (
@@ -42,7 +46,7 @@ export function MapLegend({ mode, hasRoute }: { mode: 'admin' | 'field'; hasRout
             >
               <span className="data text-[0.5rem] font-bold leading-none text-on-hivis">1</span>
             </span>
-            <span className={isField ? 'text-f-small' : 'text-tiny'}>Your stop today</span>
+            <span className={isField ? 'text-f-small' : 'text-tiny'}>{t('map.yourStopToday')}</span>
           </li>
         ) : null}
       </ul>

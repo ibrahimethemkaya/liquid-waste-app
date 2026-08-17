@@ -14,6 +14,7 @@ import {
   type WorkOrderStatus,
 } from '@/db/schema';
 import { writeAudit } from './audit';
+import { UserFacingError } from '@/lib/errors';
 
 /**
  * One stop, as the driver standing next to the tank needs it.
@@ -181,9 +182,9 @@ export async function recordArrival(params: {
         ),
       )
       .limit(1);
-    if (!stop) throw new Error('Stop not found.');
-    if (stop.assignedUserId !== params.appUserId) throw new Error('That stop is not on your route.');
-    if (stop.status === 'completed') throw new Error('This stop is already complete.');
+    if (!stop) throw new UserFacingError('errors.stopNotFound');
+    if (stop.assignedUserId !== params.appUserId) throw new UserFacingError('errors.stopNotYours');
+    if (stop.status === 'completed') throw new UserFacingError('errors.stopAlreadyComplete');
 
     const arrivedAt = new Date();
 
@@ -255,8 +256,8 @@ export async function saveServiceReport(params: {
         ),
       )
       .limit(1);
-    if (!stop) throw new Error('Stop not found.');
-    if (stop.assignedUserId !== params.appUserId) throw new Error('That stop is not on your route.');
+    if (!stop) throw new UserFacingError('errors.stopNotFound');
+    if (stop.assignedUserId !== params.appUserId) throw new UserFacingError('errors.stopNotYours');
 
     const departedAt = params.complete ? new Date() : null;
 
@@ -337,9 +338,9 @@ export async function skipStop(params: {
         ),
       )
       .limit(1);
-    if (!stop) throw new Error('Stop not found.');
-    if (stop.assignedUserId !== params.appUserId) throw new Error('That stop is not on your route.');
-    if (stop.status === 'completed') throw new Error('This stop is already complete.');
+    if (!stop) throw new UserFacingError('errors.stopNotFound');
+    if (stop.assignedUserId !== params.appUserId) throw new UserFacingError('errors.stopNotYours');
+    if (stop.status === 'completed') throw new UserFacingError('errors.stopAlreadyComplete');
 
     await tx
       .update(workOrders)

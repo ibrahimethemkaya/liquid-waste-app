@@ -18,6 +18,7 @@ import { Map as MapIcon, ChevronDown } from 'lucide-react';
 import type { BoardRoute, BoardStop } from '@/db/queries/routes';
 import { Button } from '@/components/ui/button';
 import { Confirm } from '@/components/ui/confirm';
+import { useT } from '@/lib/i18n/provider';
 import { formatDuration } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { StopStrip, StopStripGhost } from './stop-strip';
@@ -50,6 +51,7 @@ export function DayBoard({
   mapOpen: boolean;
 }) {
   const router = useRouter();
+  const t = useT();
 
   const stopsById = useMemo(() => {
     const map = new Map<string, BoardStop>();
@@ -63,7 +65,7 @@ export function DayBoard({
       {
         key: UNASSIGNED,
         userId: null,
-        name: 'Unassigned',
+        name: '',
         vehicleLabel: null,
         stopIds: (unassignedRoute?.stops ?? []).map((s) => s.id),
       },
@@ -173,13 +175,13 @@ export function DayBoard({
       if (!response.ok) {
         const body = (await response.json()) as { error?: string };
         setColumns(rollback);
-        setError(body.error ?? 'That change did not save. The board is back to what dispatch has.');
+        setError(body.error ?? 'day.saveFailed');
         return;
       }
       router.refresh();
     } catch {
       setColumns(rollback);
-      setError('Could not reach the server. The board is back to what dispatch has.');
+      setError('day.unreachable');
     }
   }
 
@@ -191,7 +193,7 @@ export function DayBoard({
       body: JSON.stringify({ adminNotes }),
     });
     if (!response.ok) {
-      setError('That note did not save.');
+      setError('day.noteFailed');
       return;
     }
     router.refresh();
@@ -204,7 +206,7 @@ export function DayBoard({
       const response = await fetch(`/api/stops/${removing.id}`, { method: 'DELETE' });
       if (!response.ok) {
         const body = (await response.json()) as { error?: string };
-        setError(body.error ?? 'Could not remove that stop.');
+        setError(body.error ?? 'day.removeFailed');
         return;
       }
       router.refresh();
@@ -228,7 +230,7 @@ export function DayBoard({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-4 border-b border-line bg-raised px-4 py-2">
         <p className="data text-tiny text-ink-muted">
-          {totalStops} stop{totalStops === 1 ? '' : 's'} · {formatDuration(assignedMinutes)} assigned
+          {t('day.summary', { count: totalStops, duration: formatDuration(assignedMinutes, t) })}
         </p>
         <Button
           variant={mapOpen ? 'steel' : 'outline'}
@@ -237,7 +239,7 @@ export function DayBoard({
           className="ml-auto"
         >
           <MapIcon className="size-3.5" aria-hidden />
-          {mapOpen ? 'Hide map' : 'Show map'}
+          {mapOpen ? t('day.hideMap') : t('day.showMap')}
           <ChevronDown className={cn('size-3.5 transition-transform', mapOpen && 'rotate-180')} aria-hidden />
         </Button>
       </div>
@@ -247,13 +249,13 @@ export function DayBoard({
           role="alert"
           className="flex items-center gap-3 border-b border-skipped/30 bg-skipped-soft px-4 py-2 text-small text-skipped"
         >
-          {error}
+          {t(error)}
           <button
             type="button"
             onClick={() => setError(null)}
             className="text-micro font-semibold uppercase tracking-wider"
           >
-            Dismiss
+            {t('common.dismiss')}
           </button>
         </p>
       ) : null}
@@ -270,7 +272,7 @@ export function DayBoard({
             <RouteColumn
               key={column.key}
               id={column.key}
-              name={column.name}
+              name={column.userId === null ? t('day.unassigned') : column.name}
               vehicleLabel={column.vehicleLabel}
               unassigned={column.userId === null}
               minutes={column.stopIds.reduce((s, id) => s + (stopsById.get(id)?.durationMin ?? 0), 0)}
@@ -296,9 +298,7 @@ export function DayBoard({
 
               {column.stopIds.length === 0 ? (
                 <p className="rounded-md border border-dashed border-line-strong px-3 py-6 text-center text-tiny text-ink-faint">
-                  {column.userId === null
-                    ? 'Work with no driver yet. Drag it onto a route.'
-                    : 'Nothing assigned. Drag a job here.'}
+                  {column.userId === null ? t('day.unassignedEmpty') : t('day.driverEmpty')}
                 </p>
               ) : null}
             </RouteColumn>
@@ -310,17 +310,18 @@ export function DayBoard({
 
       <Confirm
         open={Boolean(removing)}
-        title="Remove this stop?"
+        title={t('day.confirmRemoveTitle')}
         destructive
         body={
-          removing ? (
-            <>
-              Stop {removing.sequence} — <strong className="font-semibold text-ink">{removing.customerName}</strong>,{' '}
-              {removing.siteName} — comes off the day. The location stays in the catalogue.
-            </>
-          ) : null
+          removing
+            ? t('day.confirmRemoveBody', {
+                sequence: removing.sequence,
+                customer: removing.customerName,
+                site: removing.siteName,
+              })
+            : null
         }
-        confirmLabel="Remove stop"
+        confirmLabel={t('day.confirmRemoveAction')}
         busy={busy}
         onConfirm={confirmRemove}
         onCancel={() => setRemoving(null)}

@@ -17,6 +17,7 @@ import { SitePin, StopPin } from './pin';
 import { SiteDetailPanel } from './site-detail-panel';
 import { MapSearch } from './map-search';
 import { MapLegend } from './map-legend';
+import { useT } from '@/lib/i18n/provider';
 
 /**
  * The one map component. Mode comes from the caller, which got it from the
@@ -86,6 +87,7 @@ export function SiteMap({
   onArchiveSite,
   overlay,
 }: Props) {
+  const t = useT();
   const mapRef = useRef<MapRef | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
@@ -214,7 +216,7 @@ export function SiteMap({
               <MapSearch onPick={flyTo} />
             </div>
             <p className="pointer-events-none rounded-md border border-line bg-raised/95 px-2.5 py-1.5 text-tiny text-ink-muted shadow-strip">
-              Click anywhere on the map to add a location
+              {t('map.clickToAdd')}
             </p>
           </div>
         ) : null}
@@ -225,7 +227,7 @@ export function SiteMap({
 
         {dragging ? (
           <p className="absolute inset-x-0 bottom-16 mx-auto w-fit rounded-md bg-steel px-3 py-1.5 text-tiny font-semibold text-raised shadow-panel">
-            Drop to set the new position
+            {t('map.dropToMove')}
           </p>
         ) : null}
 

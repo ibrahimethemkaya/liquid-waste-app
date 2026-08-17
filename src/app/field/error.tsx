@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { useT } from '@/lib/i18n/provider';
 
 /**
  * The field error screen.
@@ -17,6 +18,8 @@ export default function FieldError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useT();
+
   useEffect(() => {
     // Digest only. The message can carry site or customer detail.
     console.error('Field screen failed', error.digest ?? '(no digest)');
@@ -25,20 +28,19 @@ export default function FieldError({
   return (
     <div data-surface="field" className="flex min-h-dvh flex-col items-center justify-center bg-base px-6">
       <div className="hazard mb-8 h-2 w-full max-w-[26rem]" aria-hidden />
-      <h1 className="text-f-title font-extrabold tracking-tight">This screen stopped loading</h1>
+      <h1 className="text-f-title font-extrabold tracking-tight">{t('errors.fieldTitle')}</h1>
       <p className="mt-3 max-w-[28rem] text-center text-f-body text-ink-muted">
-        Nothing you typed was lost — it is saved on this iPad and comes back when the screen reloads.
-        Try again, and if it keeps happening call the office.
+        {t('errors.fieldBody')}
       </p>
       <div className="mt-8 flex w-full max-w-[26rem] flex-col gap-3">
         <Button variant="primary" size="act" full onClick={reset}>
-          Try again
+          {t('common.tryAgain')}
         </Button>
         <a
           href="/field/today"
           className="flex min-h-[44px] items-center justify-center text-f-small font-semibold text-ink-muted underline-offset-4 hover:underline"
         >
-          Back to my day
+          {t('errors.backToMyDay')}
         </a>
       </div>
     </div>

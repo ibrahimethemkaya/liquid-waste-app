@@ -25,9 +25,12 @@ export function haveCredentials() {
 export async function signIn(page: Page, who: 'admin' | 'driver') {
   const account = credentials()[who];
   await page.goto('/login');
-  await page.getByLabel('Email').fill(account.email!);
-  await page.getByLabel('Password').fill(account.password!);
-  await page.getByRole('button', { name: /sign in/i }).click();
+  // Located by id, not by label — the labels are translated, and a sign-in
+  // helper that breaks when someone switches the app to Turkish is a helper
+  // that tests the dictionary instead of the login.
+  await page.locator('#email').fill(account.email!);
+  await page.locator('#password').fill(account.password!);
+  await page.locator('form button[type=submit]').first().click();
   await page.waitForURL(/\/(admin|field)\//);
   // The sign-in redirect is still settling here. Without this a goto() in the
   // next line races it and gets cancelled.

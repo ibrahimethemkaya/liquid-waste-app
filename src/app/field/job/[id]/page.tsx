@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { getDefaultRegion, requirePageRole } from '@/lib/auth';
+import { getT } from '@/lib/i18n/server';
 import { loadJob } from '@/db/queries/jobs';
 import { JobClient } from '@/components/field/job-client';
 
@@ -10,6 +11,7 @@ export const metadata = { title: 'Job — Waste Ops' };
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageRole('any');
   const { id } = await params;
+  const { t } = await getT();
 
   const job = await loadJob({
     organizationId: user.organizationId,
@@ -30,7 +32,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         className="flex min-h-[44px] shrink-0 items-center gap-1.5 border-b border-line bg-base px-4 text-f-small font-semibold text-ink-muted"
       >
         <ChevronLeft className="size-5" aria-hidden />
-        My day
+        {t('field.myDay')}
       </Link>
       <JobClient job={job} timeZone={region.timezone} />
     </div>
