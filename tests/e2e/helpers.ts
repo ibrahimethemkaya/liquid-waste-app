@@ -1,0 +1,60 @@
+import type { Page } from '@playwright/test';
+
+/**
+ * End-to-end helpers. These drive the real app against a real Supabase project,
+ * so they need the seeded accounts from .env.local.
+ */
+
+export function credentials() {
+  const admin = {
+    email: process.env.SEED_ADMIN_EMAIL,
+    password: process.env.SEED_ADMIN_PASSWORD,
+  };
+  const driver = {
+    email: process.env.SEED_FIELD_EMAIL_1,
+    password: process.env.SEED_FIELD_PASSWORD,
+  };
+  return { admin, driver };
+}
+
+export function haveCredentials() {
+  const { admin, driver } = credentials();
+  return Boolean(admin.email && admin.password && driver.email && driver.password);
+}
+
+export async function signIn(page: Page, who: 'admin' | 'driver') {
+  const account = credentials()[who];
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(account.email!);
+  await page.getByLabel('Password').fill(account.password!);
+  await page.getByRole('button', { name: /sign in/i }).click();
+  await page.waitForURL(/\/(admin|field)\//);
+}
+
+/**
+ * Every element a finger has to hit must be at least 44 CSS px in both
+ * directions. Returns the offenders rather than asserting, so the failure names
+ * them.
+ */
+export async function undersizedTargets(page: Page) {
+  return page.evaluate(() => {
+    const selector =
+      'button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=progressbar] ~ *';
+    const offenders: { text: string; width: number; height: number }[] = [];
+
+    for (const element of Array.from(document.querySelectorAll(selector))) {
+      const style = window.getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) continue;
+      if (box.width < 44 || box.height < 44) {
+        offenders.push({
+          text: (element.textContent ?? element.getAttribute('aria-label') ?? '').trim().slice(0, 60),
+          width: Math.round(box.width),
+          height: Math.round(box.height),
+        });
+      }
+    }
+    return offenders;
+  });
+}

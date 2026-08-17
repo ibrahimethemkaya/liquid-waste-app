@@ -1,0 +1,263 @@
+@import 'tailwindcss';
+
+/*
+  Waste Ops design system — "Dispatch"
+
+  The visual language comes from the subject's own world: fleet dispatch
+  boards, DOT signage, safety high-vis, and tank gauges. Two surfaces share
+  one palette — a dense desktop surface for dispatchers and a high-contrast
+  outdoor surface for drivers on an iPad in sunlight.
+
+  Amber is the action colour, not decoration: on a windshield-lit screen the
+  high-vis wavelength is the one that survives glare, and amber-on-ink is the
+  hazard-stripe pairing every driver already reads instantly.
+*/
+
+@theme {
+  /* --- Surfaces ---------------------------------------------------------- */
+  --color-base: #f2f4f1; /* cool paper, faintly green — concrete and manifest paper */
+  --color-raised: #ffffff;
+  --color-sunken: #e3e7e2;
+  --color-ink: #10161a;
+  --color-ink-muted: #566270;
+  --color-ink-faint: #7c8894;
+  --color-line: #cad2cc;
+  --color-line-strong: #a9b4ac;
+
+  /* --- Structure: the deep steel of a tank truck ------------------------- */
+  --color-steel: #16323f;
+  --color-steel-mid: #24485a;
+  --color-steel-soft: #dce6ea;
+
+  /* --- Action: high-vis amber ------------------------------------------- */
+  --color-hivis: #e39a0c;
+  --color-hivis-deep: #b87c05;
+  --color-hivis-soft: #fdf0d4;
+  /* Text and rules sitting ON amber. Fixed dark in both themes — amber is a
+     constant, so anything on top of it has to be too, or the contrast
+     inverts when the system flips to dark. */
+  --color-on-hivis: #100b02;
+
+  /* --- Asset types. Never carried by colour alone — always with the two
+         letter code (GT / ST / LS). Separated on the blue–yellow axis so
+         red–green colour blindness does not collapse them. ---------------- */
+  --color-grease: #b4652a;
+  --color-grease-soft: #f7e7da;
+  --color-septic: #2a7b8c;
+  --color-septic-soft: #dcedf0;
+  --color-lift: #6b4e9e;
+  --color-lift-soft: #e8e2f4;
+
+  /* --- Work order status ------------------------------------------------ */
+  --color-scheduled: #566270;
+  --color-scheduled-soft: #e6eae7;
+  --color-enroute: #1f6fb2;
+  --color-enroute-soft: #dbeaf7;
+  --color-onsite: #b87c05;
+  --color-onsite-soft: #fdf0d4;
+  --color-completed: #2f7d4f;
+  --color-completed-soft: #dcefe3;
+  --color-skipped: #a33a2a;
+  --color-skipped-soft: #f7e0dc;
+
+  /* --- Type ------------------------------------------------------------- */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Dispatcher scale — dense, starts small */
+  --text-micro: 0.6875rem; /* 11px  eyebrows, table meta */
+  --text-tiny: 0.75rem; /* 12px */
+  --text-small: 0.8125rem; /* 13px  admin body */
+  --text-body: 0.875rem; /* 14px */
+  --text-lead: 1rem; /* 16px */
+  --text-title: 1.25rem; /* 20px */
+  --text-display: 1.75rem; /* 28px */
+
+  /* Field scale — nothing below 17px, ever */
+  --text-f-small: 1.0625rem; /* 17px  the floor */
+  --text-f-body: 1.1875rem; /* 19px */
+  --text-f-lead: 1.375rem; /* 22px */
+  --text-f-title: 1.75rem; /* 28px */
+  --text-f-display: 2.5rem; /* 40px */
+  --text-f-huge: 3.5rem; /* 56px  gallons, sequence numbers */
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+
+  --shadow-strip: 0 1px 0 0 var(--color-line), 0 1px 3px -1px rgb(16 22 26 / 0.08);
+  --shadow-panel: 0 8px 28px -8px rgb(16 22 26 / 0.22), 0 2px 6px -2px rgb(16 22 26 / 0.1);
+  --shadow-lift: 0 14px 32px -10px rgb(16 22 26 / 0.35);
+}
+
+/* Dark surface for night shifts. The palette keeps its roles: amber still
+   means act, steel still means structure. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-base: #0d1317;
+    --color-raised: #151d23;
+    --color-sunken: #090e11;
+    --color-ink: #eef2f0;
+    --color-ink-muted: #9caab5;
+    --color-ink-faint: #6f7d88;
+    --color-line: #263239;
+    --color-line-strong: #3a4a53;
+    --color-steel: #dce6ea;
+    --color-steel-mid: #a8bcc5;
+    --color-steel-soft: #1c2a32;
+    --color-hivis: #f5ae2b;
+    --color-hivis-deep: #f5ae2b;
+    --color-hivis-soft: #2c2210;
+    --color-grease-soft: #2a1a10;
+    --color-septic-soft: #0f2429;
+    --color-lift-soft: #1e1730;
+    --color-scheduled-soft: #1b2429;
+    --color-enroute-soft: #0f2233;
+    --color-onsite-soft: #2c2210;
+    --color-completed-soft: #10251a;
+    --color-skipped-soft: #2b1310;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Numbers are instruments here: gallons, coordinates, ticket numbers,
+     sequence, clock. They are always tabular and always mono. */
+  .data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'zero' 1;
+    letter-spacing: -0.01em;
+  }
+
+  .eyebrow {
+    font-size: var(--text-micro);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-hivis);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Field surfaces are read through a windshield. Raise the floor. */
+  [data-surface='field'] {
+    font-size: var(--text-f-small);
+  }
+
+  [data-surface='field'] button,
+  [data-surface='field'] a[role='button'],
+  [data-surface='field'] input,
+  [data-surface='field'] select,
+  [data-surface='field'] textarea {
+    min-height: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+    The signature element: a progress strip.
+
+    Borrowed from the paper flight-progress strips a dispatcher used to slide
+    across a board — a numbered tab on the left, the payload in the middle,
+    state on the right. One shape carries a stop on the driver's iPad and a
+    job on the dispatcher's board, so the two halves of the product are
+    visibly the same system at two sizes.
+  */
+  .strip {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: stretch;
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    border-left-width: 4px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-strip);
+  }
+
+  .strip-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    background: var(--color-sunken);
+    border-right: 1px solid var(--color-line);
+  }
+
+  /* Tank gauge: the driver watches this fill as gallons are entered, against
+     the tank's real capacity. */
+  .gauge {
+    position: relative;
+    height: 0.75rem;
+    overflow: hidden;
+    background: var(--color-sunken);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    background: var(--color-hivis);
+    transition: width 160ms ease-out;
+  }
+
+  /* Hazard stripe — used once, on the boundary of a destructive action. */
+  .hazard {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--color-hivis) 0 8px,
+      var(--color-on-hivis) 8px 16px
+    );
+  }
+}
+
+/* Mapbox: strip the vendor chrome back to our own line weights. */
+.mapboxgl-ctrl-group {
+  border: 1px solid var(--color-line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+}
+
+.mapboxgl-popup-content {
+  padding: 0 !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-panel) !important;
+}
+
+.mapboxgl-popup-close-button {
+  display: none !important;
+}
